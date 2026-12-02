@@ -1,9 +1,6 @@
-# The brief and the memo moved into reference/ on 7 September 2026 and are
-# committed from that day on. Both were ignored at the repo root until then,
-# which is how phase 14 part 7a came to commit twenty one pages generated from
-# a file no clone has ever held. Source comments all over this repository cite
-# the two by name and by section number, and those citations are addresses a
-# reader can now open.
+# The brief and the memo were committed in reference/ from 7 September 2026
+# and deleted on 1 December 2026, once the build was done. Git history has
+# them, and the docs site's staff pages carry their last rendering.
 #   reference/careers-gftv-spec.md  the brief for the whole project
 #   reference/next-steps.md         the phase memo, rewritten at each boundary
 #

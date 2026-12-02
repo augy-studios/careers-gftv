@@ -187,13 +187,15 @@ export function isFlippable(key) {
  * shape as any other switched off feature. It is English, like the reasons
  * above, and the dictionary's `featureHeld.<key>` wins on the page when it has
  * one.
+ *
+ * **Empty since 1 December 2026, and kept.** Both dictionaries were written
+ * and the two keys left this list, so `locale_ms` and `locale_ta` are ordinary
+ * shipped keys: on unless an admin switches one off, with a note, like any
+ * other feature. The mechanism stays because the next thing that ships before
+ * it should be seen needs exactly this, and an empty list costs nothing. The
+ * memo's section 9 has the day it happened.
  */
-export const HELD = Object.freeze({
-  locale_ms:
-    'Not yet translated. The Malay dictionary is a copy of the English until somebody writes it, and the switch goes on the day it is in.',
-  locale_ta:
-    'Not yet translated. The Tamil dictionary is a copy of the English until somebody writes it, and the switch goes on the day it is in.',
-});
+export const HELD = Object.freeze({});
 
 /** Whether a feature key is off until switched on. */
 export function isHeld(key) {

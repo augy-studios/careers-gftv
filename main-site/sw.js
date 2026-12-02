@@ -71,7 +71,7 @@
 //                     because a kill switch that forgets itself on the deploy
 //                     that broke something is not a kill switch.
 
-const VERSION = 'careers-gftv-phase15-v143';
+const VERSION = 'careers-gftv-phase15-v146';
 
 const SHELL = `careers-gftv-shell-${VERSION}`;
 const PUBLIC_DATA = 'careers-gftv-public';
@@ -198,13 +198,13 @@ const PRECACHE = [
   // **Every published dictionary, not the active one**, per section 14. They
   // are small, and switching language offline must not produce an untranslated
   // page. Phase 15 part 1 added ms.json and ta.json to the tree as English
-  // copies, held off the language control until their switch goes on, and a
-  // dictionary nobody can switch to is not precached: it would be 140KB per
-  // install of English under another name. Each joins this list the day its
-  // switch goes on, which is a VERSION bump like any other change here. Until
-  // then a request for one is cached on the way past, like any static asset.
+  // copies, held off the language control, and a dictionary nobody could switch
+  // to was not precached. Both were written and switched on on 1 December
+  // 2026, and joined this list with that VERSION bump.
   '/assets/i18n/en.json',
   '/assets/i18n/zh.json',
+  '/assets/i18n/ms.json',
+  '/assets/i18n/ta.json',
 
   // The phase list. Every page reads it for the notice bar and the disabled
   // control pattern, and it fails open to an empty list, so without this an

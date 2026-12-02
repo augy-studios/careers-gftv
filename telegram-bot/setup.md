@@ -159,6 +159,37 @@ docs - 阅读入队平台和这个机器人的使用指南。
 language - 选择这个聊天使用的语言。
 ```
 
+A reader whose Telegram is in Malay or Tamil gets one of these, since 1 December
+2026:
+
+```text
+start - Apa yang boleh dilakukan, dan senarai penuhnya.
+link - Pautkan akaun Telegram ini kepada akaun portal anda.
+unlink - Buang pautan, selepas pengesahan.
+code - Hantar kod log masuk sekali guna yang baharu.
+invites - Jemputan terbuka anda, dengan pautan ke setiap peranan.
+tasks - Apa yang menunggu anda, dan di mana untuk menjawabnya.
+applications - Permohonan anda, dan status setiap satu.
+jobs - Kekosongan terbaharu, dengan pautan ke setiap iklan.
+notify - Pilih pemberitahuan yang anda terima di sini.
+docs - Baca panduan untuk portal dan bot ini.
+language - Pilih bahasa yang digunakan dalam sembang ini.
+```
+
+```text
+start - இது என்ன செய்யும், முழுப் பட்டியலும்.
+link - இந்த Telegram கணக்கை உங்கள் தளக் கணக்குடன் இணையுங்கள்.
+unlink - உறுதிசெய்த பின், இணைப்பை நீக்குங்கள்.
+code - புதிய ஒருமுறை உள்நுழைவுக் குறியீட்டை அனுப்பு.
+invites - உங்கள் திறந்த அழைப்புகள், ஒவ்வொரு பொறுப்புக்குமான இணைப்புடன்.
+tasks - உங்களுக்காகக் காத்திருப்பவை, எங்கே பதிலளிப்பது என்பதுடன்.
+applications - உங்கள் விண்ணப்பங்கள், ஒவ்வொன்றின் நிலையுடன்.
+jobs - புதிய வாய்ப்புகள், ஒவ்வோர் அறிவிப்புக்குமான இணைப்புடன்.
+notify - இங்கு எந்த அறிவிப்புகளைப் பெறுவது என்று தேர்ந்தெடுங்கள்.
+docs - தளத்துக்கும் இந்தப் போட்டுக்குமான வழிகாட்டிகளைப் படியுங்கள்.
+language - இந்த அரட்டை எழுதப்படும் மொழியைத் தேர்ந்தெடுங்கள்.
+```
+
 So pasting the English block into BotFather buys one thing: the menu is right
 before the bot has ever been started, and it stays right if the process is down.
 The bot overwrites it with the same content the moment it next runs.

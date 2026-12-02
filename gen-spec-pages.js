@@ -319,7 +319,7 @@ async function readSource() {
     if (cause?.code !== 'ENOENT') throw cause;
     console.error(
       `reference/careers-gftv-spec.md is not here, so there is nothing to generate from.\n` +
-        `It is a committed file as of 7 September 2026, so a complete checkout has it.\n` +
+        `It was deleted on 1 December 2026, once the build was done; git history has it.\n` +
         `The pages it produces are committed under docs-site/api/_content/spec/ and are unchanged.`
     );
     process.exit(CHECK ? 0 : 1);

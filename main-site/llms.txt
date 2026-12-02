@@ -23,7 +23,7 @@ board and every posting on it needs no account at all.
 
 - [About Careers@GFTV](https://careers.globalfurry.tv/about): what GFTV is, what volunteering here involves, and how an application is handled from start to finish.
 - [Frequently asked questions](https://careers.globalfurry.tv/faq): accounts, applying, languages, and what happens after an application goes in.
-- [Build status](https://careers.globalfurry.tv/status): the portal is being released in phases, and this page says which parts are live and which are not built yet.
+- [Service status](https://careers.globalfurry.tv/status): whether the portal is working right now, which features are available, ninety days of uptime, and past incidents.
 
 ## Worth knowing
 

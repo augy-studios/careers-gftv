@@ -156,16 +156,17 @@ function dictionaryStrings() {
   return out;
 }
 
-/** The portal dictionaries that are copies of the English, phase 15 part 1.
+/** The portal's Malay and Tamil dictionaries.
  *
- *  ms.json and ta.json start as byte for byte copies of en.json, so the file
- *  itself can be sent to whoever is adding the language. While they are
- *  copies, they are English and are read under the English rules: the memo
- *  said this check "reads an English copy as English, which is what it is",
- *  and this is where that happens. The day one comes back in its own language
- *  it stops being a copy, and this source is where its own rules go, if it has
- *  any that can be checked. The word cap is an English measurement and Tamil
- *  will say what it thinks of it.
+ *  ms.json and ta.json started, in phase 15 part 1, as byte for byte copies of
+ *  en.json, read here under the English rules because that is what they were.
+ *  Both were written on 1 December 2026, and this source kept the two rules
+ *  that still mean something in them. The banned phrase is English and can
+ *  only catch an untranslated string. The sentence cap holds for Malay, which
+ *  is written in Latin script with spaces and runs a little longer than the
+ *  English: one string went over on the first run and was split. Tamil is
+ *  agglutinative, so it counts fewer words for the same sentence and the cap
+ *  is generous there. It is kept anyway, as a ceiling on run-on strings.
  *
  *  Named by what is on disk and not by a list, so a fifth dictionary is read
  *  the day it appears.
@@ -422,7 +423,7 @@ function chineseDocsStrings() {
  */
 const SOURCES = [
   ['the interface dictionary', dictionaryStrings, { sentences: true }],
-  ['the dictionaries that are still copies of the English', copiedDictionaryStrings, { sentences: true }],
+  ['the Malay and Tamil dictionaries', copiedDictionaryStrings, { sentences: true }],
   ['the phase list on /status', buildStatusStrings, { sentences: true }],
   ['llms.txt', llmsStrings, {}],
   ['the pages themselves', pageStrings, {}],

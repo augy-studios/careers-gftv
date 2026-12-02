@@ -195,11 +195,15 @@ const EXEMPT = {
     'The organisation name inside an English sentence, and a heading whose text comes from the dictionary.',
   'main-site/assets/i18n/en.json':
     'Three English strings that deliberately carry 华文 or 国际兽视. Reviewed as part of the interface all the same.',
-  // Phase 15 part 1. Byte for byte copies of en.json until somebody fills them
-  // in, so they carry the same three strings. The day one stops being a copy it
-  // is a language with no reviewer here, and this entry comes out with it.
-  'main-site/assets/i18n/ms.json': 'A copy of en.json, held until Malay is written. The same three strings.',
-  'main-site/assets/i18n/ta.json': 'A copy of en.json, held until Tamil is written. The same three strings.',
+  // Phase 15 part 1 exempted these as byte for byte copies of en.json. They
+  // were written on 1 December 2026 and are Malay and Tamil now, which this
+  // page has no reviewer for. They stay exempt for the reason en.json is: the
+  // only 华文 in either is the organisation's name, the portal's name and the
+  // language's own name on the switcher, kept as written in all four.
+  'main-site/assets/i18n/ms.json':
+    'The Malay dictionary. Its only 华文 is the three names en.json carries, kept as written. Malay has no reviewer on this page.',
+  'main-site/assets/i18n/ta.json':
+    'The Tamil dictionary. Its only 华文 is the three names en.json carries, kept as written. Tamil has no reviewer on this page.',
   'telegram-bot/lang.py': 'A comment about which language an account reads in.',
   // Phase 14 part 10. Both say the same sentence about the same view, because
   // it is the sentence the whole tier argument rests on: a gated page has no
@@ -278,6 +282,10 @@ const EXEMPT = {
     'Comments about the per-language search indexes and the section headings in them.',
   'docs-site/scripts/capture.mjs':
     'One comment, about a marker left behind in the translation tree.',
+  // Added 1 December 2026. The mock portal arrived without an entry here, and
+  // this page's coverage check failed on it from that commit on.
+  'docs-site/scripts/mock-data.mjs':
+    'Invented SAMPLE answers for the mock portal the screenshots are taken from: a locale row and one sample posting in 华文. Nothing here reaches a reader, and the screenshots mark it as a sample.',
   'docs-site/sw.js':
     'A comment about the English and the 华文 of one page being two cache entries.',
   'main-site/api/_lib/supabase.js':

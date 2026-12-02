@@ -509,7 +509,7 @@ function notFoundBody() {
                 <a class="btn btn-primary" href="/search"
                    data-i18n="common.browseRoles">Browse roles</a>
                 <a class="btn btn-secondary" href="/status"
-                   data-i18n="common.buildStatus">Build status</a>
+                   data-i18n="common.buildStatus">Service status</a>
                 <a class="btn btn-quiet" href="/"
                    data-i18n="common.backHome">Back to the home page</a>
             </div>

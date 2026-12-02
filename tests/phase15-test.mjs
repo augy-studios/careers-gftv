@@ -23,7 +23,12 @@
 //   bot       the bot's derived list, and its two fixes from 11 September
 //   rich      part 2: the bot's rich messages, and the guides drawn as pages
 //   docs      the docs site's copies stay at two languages
-//   worker    the portal worker precaches no held dictionary
+//   worker    the portal worker precaches every published dictionary
+//
+// **Malay and Tamil were written and switched on on 1 December 2026**, and the
+// checks that held them as English copies were turned round the same day: the
+// two dictionaries are translations held to en.json key for key, HELD is empty,
+// and the worker precaches all four. Memo section 9 has the change.
 //   banner    part 3: the official site banner on both shells, and the flip
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -104,7 +109,8 @@ function walk(dir, keep) {
 }
 
 const LOCALES = ['en', 'zh', 'ms', 'ta'];
-const HELD = ['ms', 'ta'];
+// Held languages: none since 1 December 2026, when both were written.
+const TRANSLATED = ['ms', 'ta'];
 
 const SECTIONS = [];
 function define(name, title, fn) {
@@ -148,17 +154,15 @@ define('keys', 'Part 1: the four locale_ keys, and the two lists they replaced',
     );
   }
 
-  const held = maintenance.slice(maintenance.indexOf('export const HELD'), maintenance.indexOf('});', maintenance.indexOf('export const HELD')));
-  for (const code of HELD) {
-    check(`locale_${code} is held, off until switched on`, held.includes(`locale_${code}:`));
+  check('HELD is empty: Malay and Tamil are ordinary shipped keys', maintenance.includes('export const HELD = Object.freeze({});'));
+  for (const code of TRANSLATED) {
     check(
-      `locale_${code} has its held sentence in both dictionaries`,
-      Boolean(en[`featureHeld.locale_${code}`] && zh[`featureHeld.locale_${code}`])
+      `no dictionary still carries a held note for locale_${code}`,
+      LOCALES.every((l) => !(`featureHeld.locale_${code}` in json(join(MAIN, `assets/i18n/${l}.json`))))
     );
   }
-  check('locale_zh is not held: it has shipped and is on unless switched off', !held.includes('locale_zh:'));
   check(
-    'the standing held note is shown as held and not as switched off by somebody',
+    'the held mechanism is kept for the next thing that needs it, and still drawn as held',
     read(join(MAIN, 'assets/js/admin-maintenance-page.js')).includes('feature.held') &&
       Boolean(en['admin.heldUntilOn'] && zh['admin.heldUntilOn'])
   );
@@ -199,10 +203,27 @@ define('lists', 'Every place that names the languages, held to the keys', async 
     read(join(REPO, 'check-i18n.js')).includes('function checkLocaleLists')
   );
 
-  const enRaw = readFileSync(join(MAIN, 'assets/i18n/en.json'));
-  for (const code of HELD) {
-    const copy = readFileSync(join(MAIN, `assets/i18n/${code}.json`));
-    check(`${code}.json is a byte for byte copy of en.json`, copy.equals(enRaw), 'the file itself is what gets sent');
+  const enDict = json(join(MAIN, 'assets/i18n/en.json'));
+  const placeholders = (v) => (v.match(/\{[^}]+\}/g) ?? []).sort().join();
+  for (const code of TRANSLATED) {
+    const dict = json(join(MAIN, `assets/i18n/${code}.json`));
+    const keys = Object.keys(enDict);
+    check(`${code}.json carries every key en.json does, and no other`, keys.join() === Object.keys(dict).join());
+    const same = keys.filter((k) => k !== '_comment' && dict[k] === enDict[k]);
+    check(`${code}.json is a translation and not a copy`, same.length < 40, `${same.length} strings still read as the English`);
+    const broken = keys.filter((k) => placeholders(dict[k]) !== placeholders(enDict[k]));
+    check(`${code}.json keeps every {placeholder} the English has`, broken.length === 0, broken.join(', '));
+    check(
+      `${code}.json keeps the brand and every native language name as written`,
+      ['brand.name', 'language.name_en', 'language.name_zh', 'language.name_ms', 'language.name_ta'].every((k) => dict[k] === enDict[k])
+    );
+  }
+  const phases = json(join(MAIN, 'assets/build-status.json')).phases;
+  for (const code of TRANSLATED) {
+    check(
+      `every phase carries its ${code} name, description and note`,
+      phases.every((p) => ['name', 'description', 'shipped_note'].every((f) => typeof p[`${f}_${code}`] === 'string' && p[`${f}_${code}`] !== p[f]))
+    );
   }
 
   const i18n = read(join(MAIN, 'assets/js/i18n.js'));
@@ -260,9 +281,9 @@ define('lists', 'Every place that names the languages, held to the keys', async 
   );
 
   const copyCheck = runScript('check-copy.js');
-  check('check-copy.js reads the copies as English and passes', copyCheck.code === 0 && /copies of the English/.test(read(join(REPO, 'check-copy.js'))), copyCheck.out.slice(-400));
+  check('check-copy.js reads Malay and Tamil under the sentence cap and passes', copyCheck.code === 0 && /the Malay and Tamil dictionaries/.test(read(join(REPO, 'check-copy.js'))), copyCheck.out.slice(-400));
   const review = runScript('gen-review.js');
-  check('gen-review.js is clean with the two copies exempt', review.code === 0 && /every shipped file carrying/.test(review.out), review.out.slice(-400));
+  check('gen-review.js is clean with the two dictionaries exempt for their names', review.code === 0 && /every shipped file carrying/.test(review.out), review.out.slice(-400));
 });
 
 /* -------------------------------------------------------------------------
@@ -316,38 +337,29 @@ define('server', 'maintenance.js and locales.js, with a stubbed settings table',
   check('shippedLocales is English and Chinese before the flip', locales.shippedLocales().join() === 'en,zh');
 
   let off = await maintenance.featureOverrides();
-  check('a fresh table holds the two held keys as off, with their standing note', HELD.every((c) => off[`locale_${c}`]?.off && off[`locale_${c}`].held && off[`locale_${c}`].note));
-  check('and nothing else', Object.keys(off).length === 2, Object.keys(off).join());
-  check('publishedLocales is English and Chinese', (await locales.publishedLocales()).join() === 'en,zh');
+  check('a fresh table holds nothing off: no language is held any more', Object.keys(off).length === 0, Object.keys(off).join());
+  check('publishedLocales is English and Chinese while phase 15 is building', (await locales.publishedLocales()).join() === 'en,zh');
 
-  const pub = await maintenance.publicFeatureStatus();
-  check('the public payload marks a held key as held', HELD.every((c) => pub.off[`locale_${c}`]?.held === true));
-
-  check('requestLocale answers English for a held language', (await locales.requestLocale({ url: '/api/x?locale=ms' })) === 'en');
+  check('requestLocale answers English for a language whose phase has not shipped', (await locales.requestLocale({ url: '/api/x?locale=ms' })) === 'en');
   check('requestLocale answers Chinese for a published one', (await locales.requestLocale({ url: '/api/x?locale=zh' })) === 'zh');
-  check('validatePublishedLocale refuses a held language', (await locales.validatePublishedLocale('ta')).ok === false);
+  check('validatePublishedLocale refuses a language whose phase has not shipped', (await locales.validatePublishedLocale('ta')).ok === false);
   check('validatePublishedLocale refuses a language that does not exist', (await locales.validatePublishedLocale('xx')).ok === false);
   check('validatePublishedLocale accepts a published one', (await locales.validatePublishedLocale(' ZH ')).value === 'zh');
 
-  // Switching a held key on before its phase ships: the record is written, and
-  // the phase gate still holds the language back.
-  await maintenance.setFeatureOverride('locale_ms', false, { note: null, staffUser });
-  check('switching a held key on writes an on record', settings.store.feature_overrides?.locale_ms?.on === true);
-  off = await maintenance.featureOverrides();
-  check('and it stops reading as off', !('locale_ms' in off));
-  check('but a phase that has not shipped still holds it back', (await locales.publishedLocales()).join() === 'en,zh');
-
-  // The flip.
+  // The flip, which is the real state of the tree.
   phase15.status = 'shipped';
-    check('after the flip, the switched on language is published', (await locales.publishedLocales()).join() === 'en,zh,ms');
-    check('and the one nobody switched on is still held', !(await locales.publishedLocales()).includes('ta'));
+    check('after the flip, all four are published with no switch touched', (await locales.publishedLocales()).join() === 'en,zh,ms,ta');
+    check('requestLocale answers Malay', (await locales.requestLocale({ url: '/api/x?locale=ms' })) === 'ms');
+    check('validatePublishedLocale accepts Tamil', (await locales.validatePublishedLocale('ta')).value === 'ta');
     check('locale_ms and locale_ta are on the maintenance page after the flip', maintenance.flippableFeatures().some((f) => f.key === 'locale_ta'));
     check('locale_en is denied there, with its phase', maintenance.deniedFeatures().some((f) => f.key === 'locale_en' && f.phase === 1));
 
     await maintenance.setFeatureOverride('locale_ms', true, { note: 'wording being checked', staffUser });
     off = await maintenance.featureOverrides();
-    check("an admin switching it off again is an ordinary off record with their note, not held", off.locale_ms?.off && off.locale_ms.note === 'wording being checked' && off.locale_ms.held === false && off.locale_ms.by === 'tester');
+    check("an admin switching Malay off is an ordinary off record with their note, not held", off.locale_ms?.off && off.locale_ms.note === 'wording being checked' && off.locale_ms.held === false && off.locale_ms.by === 'tester');
     check('requestLocale follows the switch', (await locales.requestLocale({ url: '/api/x?locale=ms' })) === 'en');
+    await maintenance.setFeatureOverride('locale_ms', false, { note: null, staffUser });
+    check('and switching it back on removes the record', !('locale_ms' in settings.store.feature_overrides) && (await locales.publishedLocales()).includes('ms'));
 
     await maintenance.setFeatureOverride('locale_zh', true, { note: null, staffUser });
     check('Chinese can be switched off like any feature', !(await locales.publishedLocales()).includes('zh'));
@@ -439,7 +451,7 @@ class Cfg:
     feature_status_url = 'https://x/api/public/feature-status'
     local_build_status = None
 data = json.load(open(${JSON.stringify(join(MAIN, 'assets/build-status.json'))}, encoding='utf-8'))
-off = {'locale_ms': {'note': 'held', 'since': None, 'held': True}, 'locale_ta': {'note': 'held', 'since': None, 'held': True}}
+off = {}
 def handler(req):
     if req.url.path.endswith('build-status.json'):
         return httpx.Response(200, json=data)
@@ -447,11 +459,16 @@ def handler(req):
 async def main():
     out = []
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+        # The file has read shipped since part 3, so the state before the flip is
+        # set here. Nothing held the two languages back after it once they were
+        # written, so this is the only way to see the phase gate do its work.
+        for p in data['phases']:
+            if p['number'] == 15: p['status'] = 'building'
         out.append(list(await BuildStatus(Cfg(), c).locales()))
         for p in data['phases']:
             if p['number'] == 15: p['status'] = 'shipped'
         out.append(list(await BuildStatus(Cfg(), c).locales()))
-        del off['locale_ms']
+        off['locale_ms'] = {'note': 'wording being checked', 'since': None}
         out.append(list(await BuildStatus(Cfg(), c).locales()))
         off['locale_zh'] = {'note': None, 'since': None}
         out.append(list(await BuildStatus(Cfg(), c).locales()))
@@ -486,13 +503,13 @@ define('bot', "The bot's derived list, and its two fixes from 11 September", asy
   const run = spawnSync('python', ['-c', BOT_LOCALES], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
   check('the derivation ran', run.status === 0, run.stderr.slice(-600));
   if (run.status !== 0) return;
-  const [now, flipped, msOn, zhOff, old] = JSON.parse(run.stdout.trim().split('\n').pop());
+  const [now, flipped, msOff, zhOff, old] = JSON.parse(run.stdout.trim().split('\n').pop());
   check('before the flip the bot offers English and Chinese', now.join() === 'en,zh', now.join());
-  check('after the flip, both held languages stay off', flipped.join() === 'en,zh', flipped.join());
-  check('a language switched on is offered', msOn.join() === 'en,zh,ms', msOn.join());
-  check('a language switched off is not, and English is always first', zhOff.join() === 'en,ms', zhOff.join());
+  check('after the flip it offers all four', flipped.join() === 'en,zh,ms,ta', flipped.join());
+  check('a language switched off is not offered', msOff.join() === 'en,zh,ta', msOff.join());
+  check('and English is always first', zhOff.join() === 'en,ta', zhOff.join());
   check('an older file with a locales list is still read', old.join() === 'en,zh', old.join());
-  check('language_switcher never became a language', ![now, flipped, msOn, zhOff].flat().includes('switcher'));
+  check('language_switcher never became a language', ![now, flipped, msOff, zhOff].flat().includes('switcher'));
 
   const syntax = spawnSync('python', ['-m', 'py_compile', join(BOT, 'handlers.py'), join(BOT, 'supabase.py'), join(BOT, 'security.py'), join(BOT, 'outbox.py'), join(BOT, 'build_status.py')], { encoding: 'utf8' });
   check('the five bot files compile', syntax.status === 0, syntax.stderr);
@@ -683,15 +700,18 @@ define('docs', 'The docs site stays at two languages', async () => {
  * worker
  * ---------------------------------------------------------------------- */
 
-define('worker', 'The portal worker precaches no held dictionary', async () => {
+define('worker', 'The portal worker precaches every published dictionary', async () => {
   const sw = read(join(MAIN, 'sw.js'));
   check('sw.js was bumped', /careers-gftv-phase15-v\d+/.test(sw));
-  check('en.json and zh.json are precached', sw.includes("'/assets/i18n/en.json'") && sw.includes("'/assets/i18n/zh.json'"));
-  for (const code of HELD) {
-    check(`${code}.json is not, while it is held`, !sw.includes(`'/assets/i18n/${code}.json'`));
+  for (const code of LOCALES) {
+    check(`${code}.json is precached`, sw.includes(`'/assets/i18n/${code}.json'`));
   }
   const precache = runScript('check-precache.js');
-  check('check-precache.js passes with the two copies expected absent', precache.code === 0 && read(join(REPO, 'check-precache.js')).includes("'assets/i18n/ms.json'"), precache.out.slice(-400));
+  check(
+    'check-precache.js passes with no dictionary expected absent',
+    precache.code === 0 && !read(join(REPO, 'check-precache.js')).includes("'assets/i18n/ms.json':"),
+    precache.out.slice(-400)
+  );
 });
 
 /* -------------------------------------------------------------------------

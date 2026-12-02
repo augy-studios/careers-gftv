@@ -1759,10 +1759,15 @@ define('guide', 'Part 5: the job poster guide, and the copy it holds twice', () 
   // 8 captures exactly these, so the names are the manifest it will be written
   // from, and a typo here is a shot nobody takes.
   const slots = pages
-    .flatMap((page) => [...page.source.matchAll(/!\[[^\]]*\]\(pending:([^)\s]+)/g)])
-    .map((match) => match[1]);
+    .flatMap((page) => [...page.source.matchAll(/!\[[^\]]*\]\((?:pending:([^)\s]+)|([a-z0-9-]+)\.webp)/g)])
+    .map((match) => match[1] ?? match[2]);
+  // **A slot is pending or captured.** Part 8's capture run, done on 8 November
+  // 2026 against the mock portal, swapped every pending marker for its image,
+  // so a captured slot counts here as long as its file is beside the page.
+  const captured = pages.flatMap((page) => [...page.source.matchAll(/!\[[^\]]*\]\(([a-z0-9-]+\.webp)/g)].map((m) => m[1]));
 
   check('58. ten screenshot slots are named for part 8', slots.length === 10, slots.join(', '));
+  check('58. and every captured shot is on disk beside its page', captured.every((file) => existsSync(join(dir, file))), captured.filter((file) => !existsSync(join(dir, file))).join(', '));
   check(
     "58. and each one is named the way 16g asks, subject first and theme last",
     slots.every((name) => /^poster-[a-z-]+-(desktop|phone)-(light|dark)$/.test(name)),
@@ -1876,11 +1881,16 @@ define('admin-guide', 'Part 6: the admin guide, and the access rule it states', 
   /* --- The screenshot slots --------------------------------------------- */
 
   const slots = pages
-    .flatMap((page) => [...page.source.matchAll(/!\[[^\]]*\]\(pending:([^)\s]+)/g)])
-    .map((match) => match[1]);
+    .flatMap((page) => [...page.source.matchAll(/!\[[^\]]*\]\((?:pending:([^)\s]+)|([a-z0-9-]+)\.webp)/g)])
+    .map((match) => match[1] ?? match[2]);
+  // **A slot is pending or captured.** Part 8's capture run, done on 8 November
+  // 2026 against the mock portal, swapped every pending marker for its image,
+  // so a captured slot counts here as long as its file is beside the page.
+  const captured = pages.flatMap((page) => [...page.source.matchAll(/!\[[^\]]*\]\(([a-z0-9-]+\.webp)/g)].map((m) => m[1]));
 
   const shape = /^admin-[a-z-]+-(desktop|phone)-(light|dark)$/;
   check('66. eight screenshot slots are named for part 8', slots.length === 8, slots.join(', '));
+  check('66. and every captured shot is on disk beside its page', captured.every((file) => existsSync(join(dir, file))), captured.filter((file) => !existsSync(join(dir, file))).join(', '));
   check(
     '66. and each one is named the way 16g asks, subject first and theme last',
     slots.every((name) => shape.test(name)),
@@ -2904,45 +2914,52 @@ define('translations', 'Part 9: the 华文 tree, the two tables, and what serves
 
   /* --- What the build wrote ----------------------------------------------- */
 
-  for (const locale of tree.locales) {
-    check(
-      `17. dist/search-index.${locale}.json was written`,
-      existsSync(join(DIST, `search-index.${locale}.json`)),
-      'one static index per language, and the English keeps its own name'
-    );
+  // Skipped without a build, like every other check here that reads dist/. It
+  // used to throw instead, which hid the route checks below behind one error.
+  if (!existsSync(join(DIST, 'shell.html'))) {
+    skip('17 to 21, what the build wrote', 'run `node scripts/build.js` from docs-site/ first');
+  } else {
 
-    const localised = JSON.parse(read(join(DIST, `search-index.${locale}.json`)));
-    const english = JSON.parse(read(join(DIST, 'search-index.json')));
-    check(
-      `18. the ${locale} index holds every page the English one does`,
-      localised.length === english.length,
-      `${localised.length} against ${english.length}: an untranslated page is in it in English`
-    );
-
-    const home = localised.find((entry) => entry.path === '/');
-    const homeEnglish = english.find((entry) => entry.path === '/');
-    check(
-      `19. the ${locale} index is actually in ${locale}`,
-      Boolean(home) && home.title !== homeEnglish.title,
-      'a localised index carrying the English titles is an index nobody can search'
-    );
-
-    for (const tier of ['poster', 'admin', 'developer']) {
+    for (const locale of tree.locales) {
       check(
-        `20. api/_generated/search-${tier}.${locale}.json was written`,
-        existsSync(join(DOCS, `api/_generated/search-${tier}.${locale}.json`)),
-        'the gated indexes are split by tier first and by language second'
+        `17. dist/search-index.${locale}.json was written`,
+        existsSync(join(DIST, `search-index.${locale}.json`)),
+        'one static index per language, and the English keeps its own name'
       );
-    }
-  }
 
-  check(
-    '21. the worker precaches every language index',
-    tree.locales.every((locale) =>
-      read(join(DIST, 'sw.js')).includes(`'/search-index.${locale}.json'`)
-    ),
-    'a reader offline who changes language is the case this is for'
-  );
+      const localised = JSON.parse(read(join(DIST, `search-index.${locale}.json`)));
+      const english = JSON.parse(read(join(DIST, 'search-index.json')));
+      check(
+        `18. the ${locale} index holds every page the English one does`,
+        localised.length === english.length,
+        `${localised.length} against ${english.length}: an untranslated page is in it in English`
+      );
+
+      const home = localised.find((entry) => entry.path === '/');
+      const homeEnglish = english.find((entry) => entry.path === '/');
+      check(
+        `19. the ${locale} index is actually in ${locale}`,
+        Boolean(home) && home.title !== homeEnglish.title,
+        'a localised index carrying the English titles is an index nobody can search'
+      );
+
+      for (const tier of ['poster', 'admin', 'developer']) {
+        check(
+          `20. api/_generated/search-${tier}.${locale}.json was written`,
+          existsSync(join(DOCS, `api/_generated/search-${tier}.${locale}.json`)),
+          'the gated indexes are split by tier first and by language second'
+        );
+      }
+    }
+
+    check(
+      '21. the worker precaches every language index',
+      tree.locales.every((locale) =>
+        read(join(DIST, 'sw.js')).includes(`'/search-index.${locale}.json'`)
+      ),
+      'a reader offline who changes language is the case this is for'
+    );
+  }
 
   /* --- The routes --------------------------------------------------------- */
 
@@ -3085,12 +3102,12 @@ define('translations', 'Part 9: the 华文 tree, the two tables, and what serves
     'part 9 is what made that sentence untrue, so part 9 is what takes it out'
   );
 
-  // The brief moved into reference/ in part 10e, along with the memo. Before
-  // that it was gitignored at the root, which is how twenty one pages generated
-  // from it came to be committed while it was not.
+  // The brief moved into reference/ in part 10e, along with the memo, and was
+  // deleted from the repository on 1 December 2026 once the build was done.
+  // The published page is the copy that remains, so it is the one read here.
   check(
     "39. 3a no longer says the staff half of the docs site stays English",
-    read(join(REPO, 'reference/careers-gftv-spec.md')).includes(
+    read(join(DOCS, 'api/_content/spec/section-3.md')).includes(
       'That was overruled by 16f on 3 September 2026 and built by phase 14 part 9'
     ),
     '3a and 16f cannot be left saying opposite things about the same pages'
@@ -3879,8 +3896,9 @@ define('docs-command', "Part 10: the bot's /docs, and the view it reads", () => 
     const key = `"button.docs${name}": "`;
     const both = strings.split(key).slice(1);
     check(
-      `24${'abcde'[index]}. ${name} carries its emoji in both languages`,
-      both.length === 2 && both.every((rest) => /[⏪-⏿▶◀↩\u{1f4c4}]/u.test(rest.slice(0, 12))),
+      `24${'abcde'[index]}. ${name} carries its emoji in every language`,
+      // Two languages until 1 December 2026, when Malay and Tamil joined.
+      both.length >= 2 && both.every((rest) => /[⏪-⏿▶◀↩\u{1f4c4}]/u.test(rest.slice(0, 12))),
       'a label that is words alone reads as a sentence in a row of arrows'
     );
   }

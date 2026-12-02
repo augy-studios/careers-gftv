@@ -58,6 +58,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "What this can do, and the full list.",
             "zh": "介绍本服务的功能，并列出全部指令。",
+            "ms": "Apa yang boleh dilakukan, dan senarai penuhnya.",
+            "ta": "இது என்ன செய்யும், முழுப் பட்டியலும்.",
         },
     ),
     Command(
@@ -66,6 +68,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "Link this Telegram account to your portal account.",
             "zh": "将此 Telegram 账户与您的求职账户关联。",
+            "ms": "Pautkan akaun Telegram ini kepada akaun portal anda.",
+            "ta": "இந்த Telegram கணக்கை உங்கள் தளக் கணக்குடன் இணையுங்கள்.",
         },
     ),
     Command(
@@ -74,6 +78,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "Remove the link, after a confirmation.",
             "zh": "解除关联，操作前会先请您确认。",
+            "ms": "Buang pautan, selepas pengesahan.",
+            "ta": "உறுதிசெய்த பின், இணைப்பை நீக்குங்கள்.",
         },
     ),
     Command(
@@ -82,6 +88,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "Send a fresh one time sign in code.",
             "zh": "发送一个新的一次性登录验证码。",
+            "ms": "Hantar kod log masuk sekali guna yang baharu.",
+            "ta": "புதிய ஒருமுறை உள்நுழைவுக் குறியீட்டை அனுப்பு.",
         },
     ),
     Command(
@@ -90,6 +98,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "Your open invitations, with a link to each role.",
             "zh": "查看您收到的职位邀请，并附上各职位的链接。",
+            "ms": "Jemputan terbuka anda, dengan pautan ke setiap peranan.",
+            "ta": "உங்கள் திறந்த அழைப்புகள், ஒவ்வொரு பொறுப்புக்குமான இணைப்புடன்.",
         },
     ),
     Command(
@@ -98,6 +108,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "What is waiting for you, and where to answer it.",
             "zh": "查看有哪些事项待您处理，以及在哪里回复。",
+            "ms": "Apa yang menunggu anda, dan di mana untuk menjawabnya.",
+            "ta": "உங்களுக்காகக் காத்திருப்பவை, எங்கே பதிலளிப்பது என்பதுடன்.",
         },
     ),
     Command(
@@ -106,6 +118,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "Your applications, and where each one stands.",
             "zh": "查看您的申请，以及每份申请的当前状态。",
+            "ms": "Permohonan anda, dan status setiap satu.",
+            "ta": "உங்கள் விண்ணப்பங்கள், ஒவ்வொன்றின் நிலையுடன்.",
         },
     ),
     Command(
@@ -114,6 +128,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "The newest openings, with a link to each posting.",
             "zh": "查看最新发布的职位，并附上各职位的链接。",
+            "ms": "Kekosongan terbaharu, dengan pautan ke setiap iklan.",
+            "ta": "புதிய வாய்ப்புகள், ஒவ்வோர் அறிவிப்புக்குமான இணைப்புடன்.",
         },
     ),
     Command(
@@ -122,6 +138,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "Choose which notifications you receive here.",
             "zh": "选择您希望在这里收到哪些通知。",
+            "ms": "Pilih pemberitahuan yang anda terima di sini.",
+            "ta": "இங்கு எந்த அறிவிப்புகளைப் பெறுவது என்று தேர்ந்தெடுங்கள்.",
         },
     ),
     # Phase 14 part 10, and the tenth. **It obeys no feature switch**, which is
@@ -136,6 +154,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "Read the guides to the portal and this bot.",
             "zh": "阅读入队平台和这个机器人的使用指南。",
+            "ms": "Baca panduan untuk portal dan bot ini.",
+            "ta": "தளத்துக்கும் இந்தப் போட்டுக்குமான வழிகாட்டிகளைப் படியுங்கள்.",
         },
     ),
     # Phase 14, 11 September 2026, and the eleventh. A language for this chat,
@@ -148,6 +168,8 @@ COMMANDS: tuple[Command, ...] = (
         summary={
             "en": "Choose the language this chat is written in.",
             "zh": "选择这个聊天使用的语言。",
+            "ms": "Pilih bahasa yang digunakan dalam sembang ini.",
+            "ta": "இந்த அரட்டை எழுதப்படும் மொழியைத் தேர்ந்தெடுங்கள்.",
         },
     ),
 )
