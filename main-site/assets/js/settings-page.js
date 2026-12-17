@@ -19,6 +19,10 @@
 //   server by its magic bytes, and stored under a random filename so caches
 //   update by themselves.
 //
+//   **The resumes**, in resumes.js. Up to five saved files, one the default,
+//   picked per application on the posting page. Staff see them only in the
+//   admin pages.
+//
 //   **The reports they have filed**, per 7h, so telling us about a bad
 //   translation is not shouting into a hole.
 //
@@ -35,6 +39,7 @@ import { mountAccountPage, renderAccountIdentity, avatarNode } from './account-s
 import { escapeHtml } from './account-row.js';
 import { confirmDangerousAction } from './danger-confirm.js';
 import { toAvatarWebp, canEncodeWebp, AvatarError } from './avatar.js';
+import { mountResumes } from './resumes.js';
 import { mountTelegram, telegramTwofaOn } from './telegram-link.js';
 import { wipeAll } from './idb.js';
 import {
@@ -61,6 +66,7 @@ async function boot() {
   fillProfile();
   wireProfileForm();
   wireAvatar();
+  mountResumes();
   wireDangerZone();
   mountTelegram();
   loadReports();

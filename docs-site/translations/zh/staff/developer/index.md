@@ -61,7 +61,7 @@ summary: 给在建造这个项目的人之后接手的人。
 6. [主题](/staff/developer/the-theme)：
    两个维度、各种符记，以及那些不是偏好的规则。
 7. [头像储存桶](/staff/developer/the-avatars-bucket)，
-   这个入队平台唯一储存的文件。
+   这个入队平台最先储存的文件，以及第二个：已保存的简历。
 8. [数据库](/staff/developer/the-database)：
    命名空间、行级安全规则，以及怎么写一个迁移。
 9. [身份验证](/staff/developer/authentication)：

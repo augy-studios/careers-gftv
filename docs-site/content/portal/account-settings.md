@@ -2,7 +2,7 @@
 title: Account settings
 access: public
 order: 10
-summary: Your details, your picture, Telegram, security, and the danger zone.
+summary: Your details, your picture, your saved resumes, Telegram, security, and the danger zone.
 ---
 
 # Account settings
@@ -24,8 +24,38 @@ it is cropped to a square, resized, and stripped of location data **in your
 browser before it is sent**. Any common image format works, and **Remove it**
 takes it away again.
 
-This is the only file the site accepts anywhere. Changing it needs a
-connection, because the file is sent to us.
+Changing it needs a connection, because the file is sent to us.
+
+## Your resumes
+
+Keep up to five resumes on your profile and reuse them when you apply. The
+list sits under your picture.
+
+**What you can upload.** A PDF, a Word document (.docx), or an older Word
+document (.doc), up to **4 MB**. The site checks what the file really is, not
+what its name says. Pictures, web pages and anything else are refused.
+
+**What you can do with each one:**
+
+- **Rename its label.** The label is how you and the team tell your resumes
+  apart, for example "Design roles". It starts as the file name.
+- **Make it your default.** Your first upload is the default. The default is
+  the one chosen for you when you apply, and you can change that choice each
+  time.
+- **Download it**, to check what you uploaded.
+- **Delete it.**
+
+Deleting your default makes your most recent remaining upload the new default.
+Deleting a resume you already chose for an application leaves that application
+where it is. The team simply sees no resume beside it.
+
+**At five, the upload button is switched off** and says why. Delete one to make
+room. Changing your resumes needs a connection, like your picture.
+
+**Who can read them.** You can. The team can, on the admin pages and only
+there, and each time they open one it is recorded. A resume is never put in the
+Google Form and never sent by email or Telegram. See [Applying to a
+role](/portal/applying) for how you pick one.
 
 ## Your details
 
@@ -109,8 +139,8 @@ can be undone by us afterwards.
 
 Today it holds one action: **Delete my account.**
 
-It removes your account, your applications, your saved roles, your ratings, and
-your picture. You are signed out everywhere immediately, and no code will get
+It removes your account, your applications, your saved roles, your ratings, your
+picture, and your saved resumes, including the files. You are signed out everywhere immediately, and no code will get
 you back in. If you come back later it will be a new account with none of this
 history.
 

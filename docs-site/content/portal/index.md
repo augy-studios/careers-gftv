@@ -47,9 +47,9 @@ come back to.
 - **A connection when you apply**, because the application itself is a Google
   Form that opens in a new tab. See [Applying to a role](/portal/applying).
 
-You do not need a file, a CV upload, or a photograph. This site accepts no file
-uploads anywhere, and the only picture it takes is an optional one for your own
-profile.
+You do not need a file or a photograph. The site takes two optional files, both
+for your own profile: a picture, and up to five saved resumes you can reuse
+when you apply. It accepts no other uploads anywhere.
 
 ## Two things about email, said once
 

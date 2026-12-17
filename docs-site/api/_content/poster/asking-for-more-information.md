@@ -96,8 +96,8 @@ it after a while, and confirmed submissions stops it being needed at all.
 
 ## What a task cannot do
 
-**It cannot carry a file.** This site accepts no uploads anywhere. Ask for a
-link.
+**It cannot carry a file.** A reply takes text only. An applicant's saved
+resumes are not part of a task. Ask for a link.
 
 **It cannot be edited or unsent.** Raise a second one saying so, and close the
 first.

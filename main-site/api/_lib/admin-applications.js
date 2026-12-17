@@ -31,6 +31,9 @@ import { raiseTask } from './admin-tasks.js';
 // because with reapply_cooldown_days at zero the stored dates are ignored rather
 // than cleared, per the decision table.
 import { isInCooldown } from './settings.js';
+// Saved resumes. Only the public shape is ever read here: the storage path
+// stays inside resumes.js and the admin resume route.
+import { publicResume } from './resumes.js';
 
 /**
  * The nine statuses migration 006 allows, in pipeline order.
@@ -60,11 +63,53 @@ export const DECISION_STATUSES = Object.freeze(['accepted', 'rejected']);
 export const APPLICATION_SORTS = Object.freeze(['updated', 'started', 'applied']);
 
 const ROW_COLUMNS = `
-  id, job_id, applicant_id, status, admin_note, started_at, applied_at,
+  id, job_id, applicant_id, resume_id, status, admin_note, started_at, applied_at,
   cooldown_until, updated_at,
   applicant:${TABLES.users} ( id, username, display_name, email, phone, locale, avatar_url, is_active ),
   job:${TABLES.jobs} ( id, title, slug, status, department_id, response_sheet_url )
 `;
+
+/**
+ * Put the resume each row was handed over with onto the row, as `row.resume`.
+ *
+ * **One extra query per page, not one per row.** resume_id is the resume the
+ * applicant chose the last time they were sent to that posting's form, and it
+ * is null when they sent none or later deleted it. The ids on the page are
+ * collected, read in a single `in` query, and matched back up in memory, which
+ * is why the resumes are fetched here rather than embedded in ROW_COLUMNS: the
+ * embed would work, but this keeps the list query, its exact count and its
+ * pagination exactly as they were.
+ *
+ * Failing to read the resumes is not allowed to take the tracking list down
+ * with it, since the list is the page staff work from. The rows keep a null
+ * resume and the error is logged.
+ *
+ * @param {object[]} rows tracking rows carrying resume_id
+ * @returns {Promise<object[]>} the same rows
+ */
+async function attachResumes(rows) {
+  const ids = [...new Set(rows.map((row) => row.resume_id).filter(Boolean))];
+  const byId = new Map();
+
+  if (ids.length > 0) {
+    const { data, error } = await supabase
+      .from(TABLES.resumes)
+      .select('id, label, file_name, content_type, size_bytes, is_default, created_at')
+      .in('id', ids);
+
+    if (error) {
+      console.error('admin applications: could not read resumes', error.message ?? error);
+    } else {
+      for (const resume of data ?? []) byId.set(resume.id, resume);
+    }
+  }
+
+  for (const row of rows) {
+    row.resume = row.resume_id ? (byId.get(row.resume_id) ?? null) : null;
+  }
+
+  return rows;
+}
 
 /* -------------------------------------------------------------------------
  * The list
@@ -80,7 +125,9 @@ const ROW_COLUMNS = `
  *
  * @param {{ jobId?: string|null, status?: string|null, from?: string|null,
  *           until?: string|null, q?: string|null, sort?: string|null,
- *           rangeFrom: number, rangeTo: number }} options
+ *           rangeFrom: number, rangeTo: number, withResumes?: boolean }} options
+ *        `withResumes: false` skips the resume lookup, for the CSV export,
+ *        which reads thousands of rows and carries no resume column.
  */
 export async function listApplications(options) {
   let query = supabase
@@ -119,7 +166,10 @@ export async function listApplications(options) {
   const { data, error, count } = await query;
   if (error) throw error;
 
-  return { rows: data ?? [], total: count ?? 0, truncated };
+  const rows = data ?? [];
+  if (options.withResumes !== false) await attachResumes(rows);
+
+  return { rows, total: count ?? 0, truncated };
 }
 
 /**
@@ -257,6 +307,10 @@ export function adminApplicationRow(row, extra = {}) {
     cooldown_until: row.cooldown_until,
     in_cooldown: extra.inCooldown === true,
     updated_at: row.updated_at,
+    // The resume sent with this application, or null for none (or one the
+    // applicant has since deleted). Only what a page needs to show a download
+    // link; the file itself is at /api/admin/resume?id=.
+    resume: resumeField(row.resume),
     applicant: {
       id: applicant.id ?? row.applicant_id,
       username: applicant.username ?? null,
@@ -278,6 +332,19 @@ export function adminApplicationRow(row, extra = {}) {
       response_sheet_url: job.response_sheet_url ?? null,
     },
     open_tasks: extra.openTasks ?? [],
+  };
+}
+
+/** The resume as the admin payload carries it, or null. */
+function resumeField(resume) {
+  if (!resume) return null;
+  const shaped = publicResume(resume);
+  return {
+    id: shaped.id,
+    label: shaped.label,
+    file_name: shaped.file_name,
+    content_type: shaped.content_type,
+    size_bytes: shaped.size_bytes,
   };
 }
 
@@ -432,7 +499,10 @@ export async function fetchApplicationRow(applicationId) {
     .maybeSingle();
 
   if (error) throw error;
-  return data ?? null;
+  if (!data) return null;
+
+  await attachResumes([data]);
+  return data;
 }
 
 /* -------------------------------------------------------------------------

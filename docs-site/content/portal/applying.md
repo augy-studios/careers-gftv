@@ -13,15 +13,34 @@ submit.
 
 ## What happens when you press Apply
 
-1. **The site records that you started an application.** From this moment the
+1. **If you have saved resumes, the site asks which one to send.** See Choosing a resume, below.
+2. **The site records that you started an application.** From this moment the
    role appears on [My applications](/portal/your-applications) as **Started**.
-2. **The application form opens in a new tab**, in Google Forms, with the
+3. **The application form opens in a new tab**, in Google Forms, with the
    details you have already given us filled in. That is usually your name and
    email, and your phone number where a form asks for one.
-3. **The portal tab stays where it is** and shows a short panel asking you to
+4. **The portal tab stays where it is** and shows a short panel asking you to
    come back to it when you are done.
 
 Leave the portal tab open. It is where the second half happens.
+
+## Choosing a resume
+
+Save a resume on your profile first. [Account settings](/portal/account-settings)
+shows how. With none saved, pressing Apply works as it always did.
+
+With one or more saved, pressing Apply first shows a short list:
+
+- **Your resumes**, with your default already chosen.
+- **Don't send a resume**, if this role does not need one.
+- **A link to your settings**, to add or change them.
+
+Press **Continue to the form** and the form opens as usual.
+
+**The choice is for the team.** It lets them open that resume beside your
+application on the admin pages. The Google Form does not receive it, and a role
+whose form asks you to attach a file still needs you to attach one there.
+Applying to the same role again later replaces the choice.
 
 > [!NOTE]
 > If your browser blocks the new tab, nothing has gone wrong. The panel says so
@@ -61,8 +80,9 @@ Only answering it clears the way.
 
 - **We do not store your answers.** Everything you type into the application
   form goes to Google and stays with Google.
-- **This site accepts no file uploads.** If a role needs to see your work, its
-  form will say how.
+- **We keep the resumes you saved on your profile**, and which one you chose
+  for each role. Staff read them on the admin pages only. Nothing else on this
+  site takes a file, so if a role needs to see your work, its form will say how.
 - **We keep that you applied, and when.** That is the row on your applications
   page, and it is what the team works from.
 

@@ -51,6 +51,11 @@ export const AUDIT = Object.freeze({
   // so the record survives the account it describes.
   AVATAR_SET: 'avatar_set',
   AVATAR_REMOVED: 'avatar_removed',
+  // Saved resumes. The metadata carries the resume id and size and never the
+  // label or file name, which can be a person's name.
+  RESUME_ADDED: 'resume_added',
+  RESUME_UPDATED: 'resume_updated',
+  RESUME_REMOVED: 'resume_removed',
   ACCOUNT_DELETED: 'account_deleted',
   // Phase 7, the dashboard. Every one of these is a staff action, so they are
   // all written through auditStaff and all carry the actor's gftvhello id.
@@ -66,6 +71,9 @@ export const AUDIT = Object.freeze({
   TAG_DELETED: 'tag_deleted',
   TAGS_MERGED: 'tags_merged',
   APPLICATION_STATUS_CHANGED: 'application_status_changed',
+  // Staff downloading an applicant's saved resume. Logged because it is
+  // personal data leaving storage, and the metadata names the applicant.
+  RESUME_VIEWED: 'resume_viewed',
   // Added 23 August 2026 with the bulk delete on the tracking page. Its own
   // action rather than a variant of the status change, because it is the only
   // thing on that page that cannot be undone: the row, its whole timeline, and

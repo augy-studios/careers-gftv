@@ -68,6 +68,9 @@ export const TABLES = Object.freeze({
   passkeys: 'gftvjobs_passkeys',
   passkeyChallenges: 'gftvjobs_passkey_challenges',
   loginChallenges: 'gftvjobs_login_challenges',
+  // Saved resumes, migration 045. The files are in the private gftvjobs-resumes
+  // bucket and this is the index of them; see api/_lib/resumes.js.
+  resumes: 'gftvjobs_resumes',
 
   // Content
   departments: 'gftvjobs_departments',

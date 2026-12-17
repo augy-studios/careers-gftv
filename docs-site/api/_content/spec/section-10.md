@@ -2,22 +2,24 @@
 title: 10. Settled decisions
 access: developer
 order: 13
-summary: Amended twice since it was written, both deliberately.
+summary: Amended three times since it was written, all deliberately.
 ---
 
 # 10. Settled decisions
 
 1. **Applications and resumes**: handled entirely in Google Forms. The portal stores no files and builds no application form. No Supabase Storage, no uploads.
 
-   **Amended twice since it was written, both deliberately.** The second amendment is a real reversal and not an exception. Recorded here so nobody has to reconstruct it from the code.
+   **Amended three times since it was written, all deliberately.** The second amendment is a real reversal and not an exception. The third is another exception, added on 17 December 2026. Recorded here so nobody has to reconstruct them from the code.
 
-   - **Avatars**, per `main-site/AVATARS.md`. One small square image per account and nothing else. It remains the only file this portal stores, and "no uploads" holds everywhere else without qualification.
+   - **Avatars**, per `main-site/AVATARS.md`. One small square image per account and nothing else. It was the only file this portal stored until 17 December 2026.
    - **Question sets on tasks**, per 7g, decided 21 August 2026. Four question types, a cap of twenty, answered once. A set may be sent to chosen applicants **or attached to a posting so that everyone who applies to it is asked**. That second half is a small form built and served by the portal. That is the thing the original sentence ruled out, so the sentence no longer reads literally.
+
+   - **Saved resumes**, per `main-site/RESUMES.md`, decided 17 December 2026. An applicant may keep up to five resumes on their profile and pick one per application. Each is a PDF, DOCX or DOC file of at most 4 MB. They sit in a private bucket, are checked by their first bytes, and are streamed by a function and never linked. Staff read them only on the admin pages, and every view is logged. This is the second file type the portal stores. It is not a submission: the application is still a Google Form that receives nothing about the resume.
 
    What still holds, and is what the original decision was actually protecting:
 
    - **The application itself is still a Google Form.** The portal collects no application, builds no application form, and stores no answers to one. A question set is asked *after* somebody has applied, of somebody whose application already exists.
-   - **No files, anywhere, ever, except an avatar.** Not on a question, not on the free text box. Resumes and portfolios go through the role's Google Form.
+   - **No files, anywhere, ever, except an avatar and a saved resume.** Not on a question, not on the free text box. Portfolios, and a resume the applicant would rather not save, go through the role's Google Form.
    - **No scoring, no ranking, no gating.** Answers are read by a person. Nothing in the portal computes anything from them, and no part of the applicant's access depends on having answered.
    - **The cap is the boundary made enforceable.** Twenty questions is enough for a real follow up and far too few for an application. It is what stops this growing into an application, one question at a time.
 

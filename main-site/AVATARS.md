@@ -8,8 +8,15 @@ reads: "Applications and resumes: handled entirely in Google Forms. The portal
 stores no files and builds no application form. No Supabase Storage, no
 uploads." That was written about applications, but the sentence is broad, and
 an avatar is the first file this portal will store. Everything below assumes
-that change is deliberate. Applications and resumes stay in Google Forms
-regardless: this is one small square image per account and nothing else.
+that change is deliberate. Applications stay in Google Forms regardless: this
+is one small square image per account and nothing else.
+
+**Update, 17 December 2026.** This document originally said resumes stay in
+Google Forms too. That changed: an applicant's saved resumes became the second
+exception, in a private bucket of their own. The application itself is still a
+Google Form. The avatar is no longer the only file this portal stores. See
+[RESUMES.md](RESUMES.md) for the new exception and its reasons. Nothing about
+avatars changed.
 
 `gftvjobs_users.avatar_url` has existed since migration `002` and is nullable.
 Nothing writes it yet. The upload endpoint belongs to **phase 6**, with the

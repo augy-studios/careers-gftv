@@ -2,7 +2,7 @@
 title: The avatars bucket
 access: developer
 order: 7
-summary: The one file this portal stores, how it is configured, what may go in it, and how it is served.
+summary: The first file this portal stored, how it is configured, what may go in it, and how it is served. Saved resumes are the second.
 ---
 
 # The avatars bucket
@@ -13,8 +13,9 @@ no second tab for the shape of it.
 
 **It changes a settled decision, deliberately.** Section 10 item 1 of the
 specification reads: no Supabase Storage, no uploads. That was written about
-applications, and applications and resumes stay in Google Forms regardless. The
-avatar is the recorded exception and the only one.
+applications, and applications stay in Google Forms regardless. The avatar was the
+first recorded exception. **Saved resumes became the second on 17 December
+2026**, and the section at the foot of this page says how they differ.
 
 ## The constraint that shapes all of it
 
@@ -102,3 +103,31 @@ faces, and a cache-on-use rule could not tell those from the reader's own.
 > anybody offline before their first load, and every avatar in the dashboard
 > falls back to it. So it has to read correctly with the display name as its
 > `alt`.
+
+## Saved resumes are the second exception
+
+**Added 17 December 2026.** An applicant can keep up to five resumes on their
+profile. `main-site/RESUMES.md` is the guide, and this is what is worth knowing
+without opening it. Everything above about the constraint still applies: the
+bytes go through a function, `readJson` is the wrong reader, and Storage has no
+policies.
+
+| | Avatars | Resumes |
+|---|---|---|
+| Bucket | `gftvjobs-avatars` | `gftvjobs-resumes` |
+| Public | Yes | **No** |
+| Size limit | 256 KB | 4 MB |
+| Allowed types | `image/webp` | PDF, DOCX and DOC |
+| Who may read | Anybody with the URL | The applicant, and staff on the admin pages |
+| How it is read | A public URL | **Streamed by a function**, never a signed URL |
+| Created by | Hand, per `AVATARS.md` | Migration `045`, and by hand if it drifts |
+
+**The type is decided by magic bytes.** `%PDF-` for a PDF. A ZIP that contains
+`word/document.xml` for a DOCX. The OLE signature for a DOC. The header and the
+extension are never trusted, and SVG, HTML and everything else are refused.
+
+**An application remembers which resume was chosen.** `resume_id` on the
+tracking row is set to null when the applicant deletes the resume, so the
+application stays and the link goes. Account deletion has to remove every object
+under `{user_id}/`, from the applicant's own danger zone and from the admin's
+delete. Each staff view of a resume writes an audit row.

@@ -401,13 +401,24 @@ export async function writeApplicationEvent(
  * @param {string} jobId
  * @param {string} applicantId
  * @param {object|null} existing from fetchApplication
+ * @param {string|null} [resumeId] the saved resume the applicant chose at this
+ *        handoff, already checked to be theirs by the route. Null records that
+ *        they sent none. Undefined leaves the column alone, which is what every
+ *        caller that predates saved resumes gets.
  * @returns {Promise<object>} the row as it now stands
  */
-export async function startApplication(jobId, applicantId, existing) {
+export async function startApplication(jobId, applicantId, existing, resumeId = undefined) {
+  // The resume is recorded on every handoff, including a repeat click that
+  // changes nothing else, because it is the answer to "what was offered the last
+  // time they were sent to this form" and a second click can have a different
+  // one. It is a record of the click and not of the submission: the form is
+  // Google's, and nothing here can see what was attached there.
+  const resumeColumn = resumeId === undefined ? {} : { resume_id: resumeId };
+
   if (!existing) {
     const { data, error } = await supabase
       .from(TABLES.applications)
-      .insert({ job_id: jobId, applicant_id: applicantId, status: 'started' })
+      .insert({ job_id: jobId, applicant_id: applicantId, status: 'started', ...resumeColumn })
       .select('id, status, started_at, applied_at, cooldown_until')
       .single();
 
@@ -422,6 +433,19 @@ export async function startApplication(jobId, applicantId, existing) {
     // Nothing to change. The analytics row already records the click, and an
     // event row whose from and to are the same status is noise in a log an
     // admin reads to understand what happened.
+    //
+    // The one thing that may still have changed is the resume, and that is
+    // written without touching the status or writing an event.
+    if (resumeId !== undefined) {
+      const { error } = await supabase
+        .from(TABLES.applications)
+        .update(resumeColumn)
+        .eq('id', existing.id)
+        .eq('applicant_id', applicantId);
+
+      if (error) throw error;
+    }
+
     return existing;
   }
 
@@ -433,6 +457,7 @@ export async function startApplication(jobId, applicantId, existing) {
       // attempt rather than carrying the dates of the one that was pulled.
       applied_at: null,
       cooldown_until: null,
+      ...resumeColumn,
     })
     .eq('id', existing.id)
     .eq('applicant_id', applicantId)

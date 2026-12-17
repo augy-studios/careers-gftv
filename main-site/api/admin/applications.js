@@ -193,7 +193,7 @@ async function read(request, response) {
   if (search.get('format') === 'csv') {
     // The filtered set, not the page. An export that gave you twenty five rows
     // because that is what was on screen would be worse than no export.
-    const { rows } = await listApplications({ ...filters, rangeFrom: 0, rangeTo: 4999 });
+    const { rows } = await listApplications({ ...filters, rangeFrom: 0, rangeTo: 4999, withResumes: false });
     const shaped = rows.map((row) => adminApplicationRow(row));
 
     response.setHeader('Content-Type', 'text/csv; charset=utf-8');

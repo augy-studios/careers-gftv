@@ -363,10 +363,13 @@ export function confirmDangerousAction(options) {
  *     label: string,
  *     hint?: string,
  *     placeholder?: string,
+ *     value?: string,
  *     multiline?: boolean,
  *     maxLength?: number,
  *   },
  * }} options
+ *   field.value starts the field with text in it and selects that text, for a
+ *   rename: the current name is what somebody wants to edit, not retype.
  * @returns {Promise<{ value: string|null }|null>} null when cancelled. The
  *          value is the field's text, trimmed, or null when it was left empty
  *          or there is no field. Empty and absent are the same thing to every
@@ -433,6 +436,7 @@ export function confirmAction(options) {
     // anybody does; the confirm otherwise, so Enter and Space both work without
     // reaching for the mouse.
     (input ?? confirmButton).focus();
+    if (input && options.field?.value) input.select();
 
     confirmButton.addEventListener('click', () => {
       close({ value: input ? input.value.trim() || null : null });
@@ -476,8 +480,10 @@ function fieldMarkup(field) {
   const placeholder = field.placeholder ? ` placeholder="${escapeHtml(field.placeholder)}"` : '';
 
   const control = field.multiline
-    ? `<textarea id="confirmField" data-confirm-field rows="3"${max}${placeholder}></textarea>`
-    : `<input id="confirmField" data-confirm-field type="text" autocomplete="off"${max}${placeholder}>`;
+    ? `<textarea id="confirmField" data-confirm-field rows="3"${max}${placeholder}>${escapeHtml(field.value ?? '')}</textarea>`
+    : `<input id="confirmField" data-confirm-field type="text" autocomplete="off"${max}${placeholder}${
+        field.value ? ` value="${escapeHtml(field.value)}"` : ''
+      }>`;
 
   return `
     <div class="field">

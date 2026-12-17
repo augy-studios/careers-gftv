@@ -91,6 +91,12 @@ export const LIMITS = Object.freeze({
   // Re-encoding is cheap, but an unbounded upload endpoint is not. Per account
   // and per IP, since the thing being bounded is bytes rather than guesses.
   avatar: { limit: 12, windowMs: 60 * 60 * 1000, lockMs: 30 * 60 * 1000 },
+  // Saved resumes. Counted on writes only (upload, rename, make default,
+  // delete), never on reading the list or downloading one's own file. Up to four
+  // megabytes per upload and a Storage object per row, so this is a ceiling on
+  // bytes as much as on rows. Twenty an hour is several full rounds of the
+  // five-resume limit and is not reachable by somebody tidying their account.
+  resume: { limit: 20, windowMs: 60 * 60 * 1000, lockMs: 30 * 60 * 1000 },
   // Phase 11. Issuing a linking token and unlinking, counted on success for the
   // same reason report and apply are: there is no secret to guess, and what is
   // worth bounding is how many rows one account can write in an hour.

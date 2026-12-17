@@ -41,6 +41,13 @@ import { drawTabStrip } from './tabs.js';
 
 const PATH = '/admin/applications';
 
+/** What each stored content type is called on screen. */
+const RESUME_TYPES = {
+  'application/pdf': 'PDF',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'DOCX',
+  'application/msword': 'DOC',
+};
+
 const STATUSES = [
   'started',
   'submitted',
@@ -296,6 +303,31 @@ function truncatedMarkup() {
   return `<p class="callout warn">${escapeHtml(t('admin.searchTruncated'))}</p>`;
 }
 
+/**
+ * A saved resume as a download link, or a quiet "No resume".
+ *
+ * The link is the admin route, which checks the staff session, audits the
+ * download and streams the file as an attachment. The label is the applicant's
+ * own text and goes through escapeHtml like every other field here; the type
+ * and size come from the stored row, never from the file name.
+ */
+function resumeMarkup(resume) {
+  if (!resume) return `<span class="muted">${escapeHtml(t('admin.noResume'))}</span>`;
+
+  const type = RESUME_TYPES[resume.content_type] ?? '';
+  const size =
+    resume.size_bytes >= 1048576
+      ? `${(resume.size_bytes / 1048576).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(resume.size_bytes / 1024))} KB`;
+
+  return `<a href="/api/admin/resume?id=${encodeURIComponent(resume.id)}" download
+             title="${escapeHtml(t('admin.resumeDownload', { label: resume.label }))}">${iconMarkup(
+    'download',
+    { size: 12 }
+  )} ${escapeHtml(resume.label)}</a>
+          <span class="muted tabular">${escapeHtml([type, size].filter(Boolean).join(' · '))}</span>`;
+}
+
 function rowMarkup(row) {
   const openTasks = row.open_tasks ?? [];
 
@@ -312,6 +344,7 @@ function rowMarkup(row) {
           row.applicant.display_name ?? t('admin.deletedAccount')
         )}</span>
         <span class="admin-sub muted">${escapeHtml(row.applicant.username ?? '')}</span>
+        <span class="admin-sub">${resumeMarkup(row.resume)}</span>
         ${
           row.applicant.is_active
             ? ''
@@ -447,6 +480,8 @@ function detailMarkup(application, history, tasks) {
                <dd>${escapeHtml(application.applicant.phone)}</dd>`
             : ''
         }
+        <dt>${escapeHtml(t('admin.resumeLabel'))}</dt>
+        <dd>${resumeMarkup(application.resume)}</dd>
         <dt>${escapeHtml(t('admin.colRole'))}</dt>
         <dd>${escapeHtml(application.job.title ?? '')}</dd>
         <dt>${escapeHtml(t('admin.startedLabel'))}</dt>

@@ -118,6 +118,7 @@ function reasonFor(token) {
   if (token === 'apply') return t('offline.needsApply');
   if (token === 'signin') return t('offline.needsSignIn');
   if (token === 'upload') return t('offline.needsUpload');
+  if (token === 'resume') return t('offline.needsResume');
   return t('offline.needsNetwork');
 }
 

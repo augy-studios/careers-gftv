@@ -58,8 +58,10 @@ with the date and the reason written into the brief itself:
 - Section 3a carried the Mandarin name of the portal. The name changed, so 3a
   changed with it. A rename the brief still contradicts is not a rename.
 - Section 10 item 1 said no Supabase Storage and no uploads. One square avatar
-  per account is the recorded exception, and it is written down in
+  per account was the recorded exception, and it is written down in
   `main-site/AVATARS.md` where somebody reading about uploads will find it.
+  Saved resumes became the second exception on 17 December 2026, and
+  `main-site/RESUMES.md` records it the same way.
 
 **Not every disagreement is amended.** Sometimes the behaviour was settled the
 other way and nothing a reader sees is wrong. The conflict is then recorded in

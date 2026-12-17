@@ -53,6 +53,11 @@ import { loadBuildStatus, applyFeatureGating } from './build-status.js';
 // reading as an applied one.
 import { answerWaitingFor } from './queue.js';
 import { applyNetworkGating } from './offline.js';
+// Saved resumes. The list is fetched with the applicant's state, and the picker
+// is the step in front of the handoff. See resume-picker.js for what it must
+// not do to 7c's ordering.
+import { fetchResumes } from './resumes-api.js';
+import { openResumePicker, RESUMES_SETTINGS_PATH } from './resume-picker.js';
 
 let posting = null;
 
@@ -61,6 +66,15 @@ let posting = null;
 // changes it.
 let applicationState = null;
 let statePromise = null;
+
+// The applicant's saved resumes, loaded alongside applicationState so that
+// nothing waits for them at click time. **null means "could not be loaded"**
+// (offline, an error, the settings switch off), which is a different answer
+// from [] ("none saved") and is treated differently: with null the picker is
+// skipped and resume_id is left out of the request, so the server falls back to
+// the applicant's default. Guessing "none" would drop a resume somebody has
+// saved on a bad connection.
+let resumeChoices = null;
 
 // Tri-state, and the third value is the reason it is not a boolean. Whether
 // somebody is signed in has to be answerable *synchronously* by the time they
@@ -113,13 +127,18 @@ function loadState({ refresh = false } = {}) {
   statePromise = applicantSession()
     .then((session) => {
       signedIn = Boolean(session?.user);
-      if (!signedIn) return null;
-      return api(`/api/applications/mine?job_id=${encodeURIComponent(posting.id)}`, {
-        locale: false,
-      });
+      if (!signedIn) return [null, null];
+      // In parallel, so the resume list adds no round trip to the first paint.
+      return Promise.all([
+        api(`/api/applications/mine?job_id=${encodeURIComponent(posting.id)}`, {
+          locale: false,
+        }),
+        fetchResumes(),
+      ]);
     })
-    .then((result) => {
+    .then(([result, resumes]) => {
       applicationState = result?.ok ? (result.data.applications?.[0] ?? null) : null;
+      resumeChoices = resumes?.ok ? resumes.resumes : null;
       return applicationState;
     });
 
@@ -245,6 +264,12 @@ function paint(slot) {
             data-needs-network="apply" data-needs-network-hint>
       ${escapeHtml(t('job.apply'))}
     </button>
+    ${
+      resumeChoices?.length === 0
+        ? `<p class="apply-note">${escapeHtml(t('apply.resumeHint'))}
+             <a href="${RESUMES_SETTINGS_PATH}">${escapeHtml(t('apply.resumeHintLink'))}</a></p>`
+        : ''
+    }
     <p class="apply-note apply-confirmation" id="applyConfirmation" role="status" hidden></p>`;
 
   slot.querySelector('#applyButton').addEventListener('click', onApplyClick);
@@ -316,12 +341,43 @@ function promptToSignIn() {
   openSignInPrompt({ intent: 'apply', messageKey: 'apply.needAccount' });
 }
 
-async function handOff(button) {
+function handOff(button) {
+  // **With saved resumes the click opens a choice first**, and the click on
+  // Continue is what starts the handoff. Opened synchronously from the Apply
+  // click for the same reason the handoff modal is: nothing is awaited, and
+  // the list is already in hand. The button is left alone until Continue,
+  // because backing out of the choice has started nothing.
+  if (resumeChoices && resumeChoices.length > 0) {
+    if (applyDialogOpen()) return;
+    openResumePicker({
+      resumes: resumeChoices,
+      jobTitle: posting.title,
+      onContinue: (resumeId) => beginHandOff(button, resumeId),
+    });
+    return;
+  }
+
+  // No resumes saved, or the list could not be loaded: unchanged from before
+  // saved resumes existed. resume_id is left out, so the server uses the
+  // applicant's default if they turn out to have one.
+  return beginHandOff(button, undefined);
+}
+
+/**
+ * 7c's steps, from the click that started them. Reached from the Apply click
+ * when there is nothing to choose and from Continue in the picker when there
+ * is, and the ordering below is the same either way.
+ *
+ * @param {HTMLButtonElement} button
+ * @param {string|null|undefined} resumeId undefined leaves the key out of the
+ *        request, null says "send none", a uuid names the resume.
+ */
+async function beginHandOff(button, resumeId) {
   button.disabled = true;
 
   // Fired first and passed in unresolved, so the modal is on screen while it is
   // still in flight.
-  const ready = start();
+  const ready = start(resumeId);
 
   openApplyDialog({
     mode: 'handoff',
@@ -341,10 +397,14 @@ async function handOff(button) {
  * modal's point of view "the cooldown says no" and "the network is down" are
  * the same kind of event: there is no form to open and something has to be said.
  */
-async function start() {
+async function start(resumeId) {
+  const body = { job_id: posting.id };
+  // Absent, not null, when the applicant was not asked: null means "no resume".
+  if (resumeId !== undefined) body.resume_id = resumeId;
+
   const result = await api('/api/applications/start', {
     method: 'POST',
-    body: { job_id: posting.id },
+    body,
   });
 
   if (result.ok) {
@@ -355,7 +415,16 @@ async function start() {
   // the sentence is in the reader's language, not the API's English.
   const reason = result.error?.details?.reason;
   const key = reason ? `apply.refused_${reason}` : null;
-  const translated = key ? t(key) : null;
+  let translated = key ? t(key) : null;
+
+  // The chosen resume was deleted somewhere else since this page loaded. Say
+  // so, and fetch the list again so the next click offers what exists.
+  if (result.error?.details?.resume_id === 'invalid') {
+    translated = t('apply.resumeGone');
+    fetchResumes().then((fresh) => {
+      resumeChoices = fresh.ok ? fresh.resumes : null;
+    });
+  }
 
   // Whatever the refusal was, the button was drawn from state that is now known
   // to be stale. Refresh it, so the page stops offering something the server

@@ -66,6 +66,20 @@ what happened.
 **Tasks.** Anything asked of this person for this role, and their replies. See
 [Asking for more information](/staff/poster/asking-for-more-information).
 
+**Resume.** If the applicant chose a saved resume when they pressed Apply, its
+label and file name are here with a **Download** button. If they chose none, or
+deleted it afterwards, the row says **No resume**.
+
+- **It is the one they chose at the handover.** It is not proof they submitted
+  it on the form. The form's own answers are still in Google Sheets.
+- **Opening one is recorded.** The log says who opened it and when.
+- **Treat it as an attachment from a stranger.** The site checks that it is a
+  PDF, DOCX or DOC, and it cannot tell you the file is safe. Open it in your own
+  software and keep it off shared drives.
+- **There is nowhere else to find it.** It is not in the Google Form, an email or
+  a Telegram message. Do not forward it, because it is the applicant's own
+  document.
+
 ## Changing several at once
 
 Tick the rows, choose a status, and apply. It is the same change as doing them

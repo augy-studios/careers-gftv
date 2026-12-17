@@ -35,6 +35,10 @@ joined, and how many applications they have submitted.
 - **Invited to**, the roles somebody has been invited or shortlisted for.
 - **The last things that happened to this account**, each one marked as done by
   staff or by the account holder.
+- **Resumes**, the ones they currently have saved, with a **Download** button
+  on each. Opening one is recorded in the audit log with the resume and the
+  account. An application's own resume is on its detail view in
+  [Applicant tracking](/staff/poster/working-through-applications).
 - **Telegram**, if they have linked it. The ID is the account. The @name is
   changed by its owner, so it is not proof of anything.
 
@@ -96,6 +100,8 @@ can read the row. A password proves who you are.
 What goes:
 
 - Their applications, saved roles, tasks, ratings, passkeys, and codes.
+- Their saved resumes, files included. The files are removed from Storage
+  and not only from the database.
 
 What stays:
 

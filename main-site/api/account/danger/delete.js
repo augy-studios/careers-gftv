@@ -38,6 +38,9 @@
 //   **Deletes their avatar objects.** Storage is not part of any cascade and
 //   would quietly keep the picture forever. See AVATARS.md, section 4.
 //
+//   **Deletes their saved resumes' objects too**, for the same reason, from the
+//   private gftvjobs-resumes bucket. The rows go with the cascade.
+//
 //   **Does not touch their Google Form responses.** The portal never had them.
 //   The panel says so before the button is pressed, and says to contact the team
 //   separately, per 7g step 1.
@@ -59,6 +62,7 @@ import { verifyRealmPassword } from '../../_lib/accounts.js';
 import { linkState, verifyLoginCode } from '../../_lib/telegram.js';
 import { AUDIT, recordAudit } from '../../_lib/audit.js';
 import { removeAllAvatarObjects } from '../../_lib/avatars.js';
+import { removeAllResumeObjects } from '../../_lib/resumes.js';
 import { clearCookie, COOKIE } from '../../_lib/cookies.js';
 import { FIELD } from '../../_lib/validate.js';
 import {
@@ -155,6 +159,7 @@ export default async function handler(request, response) {
     // while the row still exists. A failure in here is logged and swallowed: an
     // orphaned image is worth far less than the deletion the person asked for.
     await removeAllAvatarObjects(session.user.id);
+    await removeAllResumeObjects(session.user.id);
 
     const { error } = await supabase.from(TABLES.users).delete().eq('id', session.user.id);
     if (error) return failInternal(response, error, 'account delete');

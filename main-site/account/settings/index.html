@@ -138,6 +138,29 @@
                     <p class="callout ok" id="avatarMessage" role="status" hidden></p>
                 </section>
 
+                <!-- Saved resumes. Up to five files, one of them the default,
+                     picked per application on the posting page. Staff see them
+                     only in the admin pages: the Google Form is not given a
+                     link. The list and the upload control are drawn by
+                     resumes.js, because both depend on how many there are. -->
+                <section class="glass-card card stack" id="resumes">
+                    <h2>
+                        <span data-icon="briefcase" data-icon-size="18"></span>
+                        <span data-i18n="settings.resumesHeading">Your resumes</span>
+                    </h2>
+                    <p data-i18n="settings.resumesBody">
+                        Save a resume here once and choose it when you apply.
+                        Only the team can open it, and only from the
+                        applications you send it with.
+                    </p>
+
+                    <div id="resumeControls"></div>
+                    <ul class="report-list" id="resumeList"></ul>
+
+                    <p class="callout danger" id="resumeError" role="alert" hidden></p>
+                    <p class="callout ok" id="resumeMessage" role="status" hidden></p>
+                </section>
+
                 <!-- Profile. The two identifiers ask for the password; the two
                      that are not identifiers do not, per the endpoint. -->
                 <section class="glass-card card stack">

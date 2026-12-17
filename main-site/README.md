@@ -19,8 +19,8 @@ to the Google Form, the rating, the reapply cooldown, and the translation report
 control.
 
 The account area is `/account`, `/account/applications`, `/account/saved`,
-`/account/tasks`, and `/account/settings` with avatars and the three step danger
-zone. `/account/security` and `/admin/security` are the shared staff suite, per
+`/account/tasks`, and `/account/settings` with avatars, saved resumes and the
+three step danger zone. `/account/security` and `/admin/security` are the shared staff suite, per
 5f.
 
 Behind it, `/admin` is the twelve section dashboard: the overview, the tabbed
@@ -200,7 +200,7 @@ main-site/
                       session that has been checked
     saved/            mine, toggle
     tasks/            mine, count, respond
-    account/          avatar, and danger/delete
+    account/          avatar, resumes, and danger/delete
     admin/            me, stats, jobs, applications, tasks, departments, tags,
                       maintenance, analytics, invites, admins, applicants,
                       settings, translations. Every one re-checks the staff
@@ -266,8 +266,9 @@ bucket looks like nobody having uploaded anything until somebody tries.
 
 **[AVATARS.md](AVATARS.md)** is the guide, and its first section changes a
 settled decision: section 10 item 1 says "No Supabase Storage, no uploads", and
-this one square image per account is the recorded exception. Applications and
-resumes stay in Google Forms regardless.
+this one square image per account is the recorded exception. Applications stay
+in Google Forms regardless. Saved resumes became the second exception on
+17 December 2026, in a bucket of their own: see [Saved resumes](#saved-resumes).
 
 Two things in it that are easy to get wrong and are worth repeating here:
 
@@ -284,6 +285,33 @@ cannot upload to Storage directly the way a Supabase app normally would. The
 bytes go through a function using the service key, which is also why the
 browser has to compress first: a Vercel function takes at most 4.5 MB of
 request body.
+
+## Saved resumes
+
+Built on 17 December 2026, on `/account/settings` and in the Apply flow on
+every posting. An applicant keeps up to five resumes on their profile, as PDF,
+DOCX or DOC files of at most 4 MB, and picks one each time they apply.
+`api/account/resumes.js` takes the bytes and `api/_lib/resumes.js` holds the
+Storage half.
+
+**The bucket is private, and migration `045` creates it.** `gftvjobs-resumes`,
+a 4 MB limit, the three content types, and no policies on `storage.objects`.
+The same SQL is in [RESUMES.md](RESUMES.md) section 1 so it can be run by hand
+if the bucket drifts. Check that `public` reads `false`.
+
+**[RESUMES.md](RESUMES.md)** is the guide. The things worth repeating here:
+
+- **Applications still go through Google Forms.** A resume is not prefilled, not
+  linked, and not sent to the form. Staff read it only on the admin pages, and
+  each view writes an audit row.
+- **Files are streamed by a function, never a signed URL**, because the browser
+  never talks to Supabase and every read has to be checked and logged.
+- **The type is decided by magic bytes.** The header and the extension are not
+  trusted, and SVG, HTML and everything else are refused.
+- **`gftvjobs_applications.resume_id`** records which resume the applicant chose
+  at the handover, and becomes null if they delete it.
+- **Deleting an account removes the objects too**, from the applicant's own
+  danger zone and from the admin's delete.
 
 ## Forms
 
@@ -439,8 +467,10 @@ markup as delivered and does not run JavaScript.
 | `api/tasks/respond` | reply to an info request, or mark a notice as read. One round, per 7g | 6 |
 | | Phase 7 widens the reply to carry answers to the task's question set, validated on the server against the set stored on that task. An answer records an option's value, never its label, so it reads in either language | 7 |
 | `api/account/avatar` | POST a raw `image/webp` body, DELETE to remove. See AVATARS.md | 6 |
+| `api/account/resumes` | An applicant's saved resumes, five at most. GET lists them, or with `?id=&download=1` streams one of their own. POST takes a raw PDF, DOCX or DOC body of up to 4 MB, with the name and label in `X-Resume-Filename` and `X-Resume-Label`. PATCH renames or sets the default, DELETE removes. See RESUMES.md | 17 Dec 2026 |
 | `api/account/danger/delete` | 7g's danger zone. **There is no separate verify-password route**, deliberately: an endpoint whose answer is "the password was correct" is exactly the client side signal 7g forbids relying on, so the destructive endpoint verifies it in the same request as the action | 6 |
 | `api/admin/me` | who is signed in, their role, the active languages, and the two counts on the sidebar. The first request every dashboard page makes | 7 |
+| `api/admin/resume` | `?id=` streams one saved resume to staff who may see applications and applicants, and writes a `resume_viewed` audit row each time. The only way staff reach a resume. See RESUMES.md | 17 Dec 2026 |
 | `api/admin/stats` | 8.1's overview: postings by status, the pipeline buckets, and the two recent lists | 7 |
 | `api/admin/jobs` | 8.2, whole: the list, one posting with its translations and tags, create, update, publish, close, archive, duplicate, and permanent deletion, which is admins only | 7 |
 | `api/admin/applications` | 8.3's tracking: the list with its bucket counts, one row with its timeline and tasks, status changes single and bulk, waiving a cooldown, the note, and the CSV | 7 |
@@ -496,6 +526,7 @@ Shared helpers live in `api/_lib/`:
 | `dashboard.js` | The account area's shared reads: posting summaries for a set of ids in one language, and the three buckets My applications filters by. Deliberately never filters on the posting's status, per 7g. |
 | `tasks.js` | The tasks read model, and the one place that adds up the badge count across both sources. |
 | `avatars.js` | The Storage half of avatars: the bucket, the magic byte check, turning a public URL back into an object path, and the upload order AVATARS.md fixes. |
+| `resumes.js` | The Storage half of saved resumes: the private bucket, the size and count limits, the magic byte check for PDF, DOCX and DOC, the shared download headers, and removing every object an account owns. RESUMES.md is the guide. |
 | `admin.js` | The dashboard's shared server side: the two roles from 10 item 2, the admins only guard, the query string helpers, slugs, and the active language list read from `gftvjobs_locales` instead of hardcoded. |
 | `admin-jobs.js` | The admin's posting read and write model. Its own column list, wider than the public one on purpose: `job-detail.js` exists so a public payload cannot be widened by an edit to shaping code, and an admin summary must not be built by relaxing it. |
 | `admin-applications.js` | The pipeline: the nine statuses, the bucket counts, a status change with its event row, waiving a cooldown, and the CSV. Nothing here writes `applied_at` or `cooldown_until`, per 7f. |
@@ -766,7 +797,8 @@ long answer, choice, and checkbox. Four rules run through all of it:
   and the value is not, so an answer given in 华文 stays readable in English and
   matchable against the question's own options.
 - **There is no file upload**, on a question or anywhere near one. Section 10
-  item 1 gave up one exception and it is the avatar.
+  item 1 has given up two exceptions: the avatar, and saved resumes from
+  17 December 2026.
 
 A posting's set auto-raises its task where 7a already writes the tracking row, in
 `api/applications/start.js`. It is deliberately never bolted onto the handoff

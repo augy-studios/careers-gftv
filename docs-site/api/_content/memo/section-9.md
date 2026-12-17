@@ -43,3 +43,33 @@ phase and none is a part. Each says what it touched and which check holds it.
    the bot's `strings.py` does not come with it. `tests/phase12-test.mjs
    --only=status` reads the new path. **Until it is started on the VPS, the
    ninety day bars stay blank**, and that is the page telling the truth.
+2. **17 December 2026. Saved resumes, and the second exception to "no uploads".**
+   An applicant can now keep up to five resumes on their profile and pick one
+   each time they apply. Section 10 item 1 said the portal stores no files, and
+   `main-site/AVATARS.md` had already recorded one exception. This is the
+   second, and it is recorded in `main-site/RESUMES.md`, in section 10 item 1
+   of the specification, and in the two bucket guides.
+
+   **What the project owner chose, when asked.** Reviewers see a resume on the
+   admin pages only: no Google Form prefill and no link in the form. An account
+   holds several resumes, picked per job. PDF, DOCX and DOC are accepted, at
+   most 4 MB, because a Vercel function takes at most 4.5 MB of request body.
+
+   **The application did not move.** It is still a Google Form, and the form
+   receives nothing about the resume. The tracking row gained a `resume_id`,
+   which says which saved resume the applicant chose at the handover. Deleting
+   a resume sets it to null and leaves the application alone.
+
+   **Why the bucket is private and the file is streamed.** A resume is personal
+   data and every read has to be checked and logged. So
+   `gftvjobs-resumes` is private with no storage policies, a function downloads
+   the object with the service key, and nothing hands the browser a signed URL.
+   The type is decided by the file's first bytes and never by its header or its
+   extension. SVG, HTML and everything outside the three types are refused.
+
+   **Two things that are easy to forget.** Deleting an account has to remove its
+   objects as well as its rows, whoever deletes it. And every staff view of a
+   resume writes an audit row.
+
+   Migration `045` adds `gftvjobs_resumes`, the `resume_id` column and the
+   bucket. Documented in the applicant, job poster and admin guides.

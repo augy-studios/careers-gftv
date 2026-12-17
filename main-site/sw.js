@@ -71,7 +71,7 @@
 //                     because a kill switch that forgets itself on the deploy
 //                     that broke something is not a kill switch.
 
-const VERSION = 'careers-gftv-phase15-v147';
+const VERSION = 'careers-gftv-phase15-v148';
 
 const SHELL = `careers-gftv-shell-${VERSION}`;
 const PUBLIC_DATA = 'careers-gftv-public';
@@ -280,6 +280,13 @@ const PRECACHE = [
   '/assets/js/queue.js',
   '/assets/js/recovery-codes.js',
   '/assets/js/register-page.js',
+  // Saved resumes. resumes.js is the settings section, resume-picker.js is the
+  // choice in front of the apply handoff, and resumes-api.js is what both
+  // import. apply.js is precached and imports the last two, so a missing entry
+  // would break the Apply button offline, not just the settings page.
+  '/assets/js/resume-picker.js',
+  '/assets/js/resumes-api.js',
+  '/assets/js/resumes.js',
   '/assets/js/run-action.js',
   '/assets/js/save-button.js',
   '/assets/js/saved-page.js',

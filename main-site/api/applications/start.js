@@ -27,6 +27,14 @@
 //   stack on one posting. The refusal carries the pending row id, so the client
 //   can reopen the modal the applicant already has rather than telling them off.
 //
+//   **A saved resume rides along, and only ever as a record.** The body may carry
+//   resume_id: absent means the applicant's default (old clients and queued
+//   clicks know nothing about resumes), null means none on purpose, and a uuid
+//   has to be one of this applicant's own. It is stored on the tracking row so
+//   the admin pages can offer it to whoever reviews the application. Nothing is
+//   added to the form URL: applications are still made in Google Forms exactly
+//   as before.
+//
 //   **Never infer an application from the click.** Everything written here says
 //   somebody was handed over. Only api/applications/respond.js and the phase 9
 //   webhook may say they applied.
@@ -61,6 +69,7 @@ import { isInCooldown } from '../_lib/settings.js';
 import { raisePostingQuestions } from '../_lib/admin-tasks.js';
 import { markInviteApplied } from '../_lib/invites.js';
 import { unavailable } from '../_lib/maintenance.js';
+import { chooseResumeForHandoff, publicResume } from '../_lib/resumes.js';
 
 /**
  * Hand a signed in applicant over to a posting's application form. Checks that
@@ -115,6 +124,15 @@ export default async function handler(request, response) {
   const locale = await requestLocale(request);
 
   try {
+    // Before anything is written, so a bad id leaves no trail. Somebody else's
+    // resume answers like an unknown one.
+    const choice = await chooseResumeForHandoff(body, session.user.id, isUuid);
+    if (!choice.valid) {
+      return fail(response, ERROR_CODES.BAD_REQUEST, 'That is not one of your saved resumes.', {
+        details: { resume_id: 'invalid' },
+      });
+    }
+
     const job = await fetchApplyJob(jobId);
 
     // A draft posting 404s here for the same reason it 404s at its URL: this
@@ -158,7 +176,12 @@ export default async function handler(request, response) {
     // answer. The tracking row can be reconstructed from it; the reverse is not
     // true, because analytics is the append only log and applications is not.
     const event = await logApplyClick(jobId, session.user.id, request.headers?.referer ?? null);
-    const application = await startApplication(jobId, session.user.id, existing);
+    const application = await startApplication(
+      jobId,
+      session.user.id,
+      existing,
+      choice.resume?.id ?? null
+    );
 
     // 7g's posting question set, per the second decision of 21 August 2026. The
     // auto-raise goes here, where the tracking row is already being written, so
@@ -193,6 +216,9 @@ export default async function handler(request, response) {
         form_url: buildFormUrl(form.url, form.prefill, session.user),
         job: { id: job.id, title: job.title },
         application: await publicApplication({ ...application, job_id: jobId }, null),
+        // The resume this handoff recorded, or null. The client shows it back
+        // ("Sent with: Design CV") without a second request.
+        resume: choice.resume ? publicResume(choice.resume) : null,
       },
       { status: 201 }
     );

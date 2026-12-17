@@ -60,8 +60,8 @@ version of all of it. If you are only reading one page here, read that one.
    the build notice at the end.
 6. [The theme](/staff/developer/the-theme): two axes, tokens, and the rules that
    are not preferences.
-7. [The avatars bucket](/staff/developer/the-avatars-bucket), the one file this
-   portal stores.
+7. [The avatars bucket](/staff/developer/the-avatars-bucket), the first file this
+   portal stored, and saved resumes, the second.
 8. [The database](/staff/developer/the-database): the namespace, the row level
    security rule, and how to write a migration.
 9. [Authentication](/staff/developer/authentication): two realms, passkeys, and

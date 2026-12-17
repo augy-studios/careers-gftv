@@ -21,9 +21,13 @@ import { t, apiLocale } from './i18n.js';
  * Call the API.
  *
  * @param {string} path for example /api/auth/applicant/login
- * @param {{ method?: string, body?: object, locale?: boolean, signal?: AbortSignal }} [options]
+ * @param {{ method?: string, body?: object, rawBody?: Blob, headers?: object,
+ *           locale?: boolean, signal?: AbortSignal }} [options]
  *        locale defaults to true and appends the active language, which every
  *        endpoint returning content takes.
+ *        rawBody sends a file as it is, with `headers` added to the request,
+ *        for the resume upload. It is never combined with `body`, and nothing
+ *        about a request that has no rawBody changes.
  * @returns {Promise<{ ok: boolean, data: any, error: null | { code: string, message: string, details?: object } }>}
  */
 export async function api(path, options = {}) {
@@ -45,6 +49,11 @@ export async function api(path, options = {}) {
   if (options.body !== undefined) {
     init.headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(options.body);
+  } else if (options.rawBody !== undefined) {
+    // A file, not JSON. No Content-Type is invented here: the caller sends the
+    // one the file has, and the server decides the type from the bytes anyway.
+    init.body = options.rawBody;
+    Object.assign(init.headers, options.headers);
   }
 
   let response;

@@ -31,6 +31,7 @@ import { escapeHtml } from './markdown.js';
 import { createDialog } from './dialog.js';
 import { confirmAction, confirmDangerousAction } from './danger-confirm.js';
 import { formatDate } from './format.js';
+import { iconMarkup } from './icons.js';
 import {
   mountAdminPage,
   adminApiError,
@@ -41,6 +42,13 @@ import {
 } from './admin-shell.js';
 
 const PATH = '/admin/applicants';
+
+/** What each stored content type is called on screen. */
+const RESUME_TYPES = {
+  'application/pdf': 'PDF',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'DOCX',
+  'application/msword': 'DOC',
+};
 
 let payload = null;
 let state = { q: '', active: '', page: 1 };
@@ -338,8 +346,57 @@ async function openAccount(id) {
   detailDialog.open();
 }
 
+/**
+ * A saved resume as a download link, or a quiet "No resume".
+ *
+ * The link is the admin route, which checks the staff session, audits the
+ * download and streams the file as an attachment. The label is the applicant's
+ * own text and goes through escapeHtml like every other field here; the type
+ * and size come from the stored row, never from the file name.
+ */
+function resumeMarkup(resume) {
+  if (!resume) return `<span class="muted">${escapeHtml(t('admin.noResume'))}</span>`;
+
+  const type = RESUME_TYPES[resume.content_type] ?? '';
+  const size =
+    resume.size_bytes >= 1048576
+      ? `${(resume.size_bytes / 1048576).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(resume.size_bytes / 1024))} KB`;
+
+  return `<a href="/api/admin/resume?id=${encodeURIComponent(resume.id)}" download
+             title="${escapeHtml(t('admin.resumeDownload', { label: resume.label }))}">${iconMarkup(
+    'download',
+    { size: 12 }
+  )} ${escapeHtml(resume.label)}</a>
+          <span class="muted tabular">${escapeHtml([type, size].filter(Boolean).join(' · '))}</span>`;
+}
+
 function historyMarkup(detail) {
+  const resumes = detail.resumes ?? [];
+
   return `
+    <h3 class="admin-chart-heading">${escapeHtml(t('admin.resumesHeading'))}</h3>
+    ${
+      resumes.length === 0
+        ? `<p class="muted">${escapeHtml(t('admin.noResumesSaved'))}</p>`
+        : `<ul class="admin-history">
+            ${resumes
+              .map(
+                (resume) => `
+              <li>
+                <span>${resumeMarkup(resume)}</span>
+                ${
+                  resume.is_default
+                    ? `<span class="badge">${escapeHtml(t('admin.resumeDefault'))}</span>`
+                    : ''
+                }
+                <span class="muted tabular">${escapeHtml(formatDate(resume.created_at))}</span>
+              </li>`
+              )
+              .join('')}
+          </ul>`
+    }
+
     <h3 class="admin-chart-heading">${escapeHtml(t('admin.applicationHistory'))}</h3>
     ${
       detail.applications.length === 0

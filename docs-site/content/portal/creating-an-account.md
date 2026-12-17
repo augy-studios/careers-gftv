@@ -77,8 +77,9 @@ you back into on your own.
 - It sends you nothing by email, ever.
 - It does not hold your application answers. Those go to Google Forms and stay
   with Google.
-- It accepts no file uploads. The one exception is an optional profile picture,
-  which is resized in your browser before it is sent.
+- It accepts no file uploads, with two optional exceptions on your profile.
+  One is a picture, which is resized in your browser before it is sent. The
+  other is up to five saved resumes.
 
 ## Next
 

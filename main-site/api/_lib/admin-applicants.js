@@ -39,6 +39,7 @@ import { supabase, TABLES } from './supabase.js';
 import { hashSecret } from './password.js';
 import { invalidateAllSessions, revokeAllTrustedDevices } from './session.js';
 import { removeAllAvatarObjects } from './avatars.js';
+import { publicResume, removeAllResumeObjects } from './resumes.js';
 
 /** What the list and the detail read. Never the password hash. */
 const ACCOUNT_COLUMNS =
@@ -119,12 +120,13 @@ export async function fetchApplicant(applicantId) {
   if (error) throw error;
   if (!data) return null;
 
-  const [applications, invites, tasks, telegram, activity] = await Promise.all([
+  const [applications, invites, tasks, telegram, activity, resumes] = await Promise.all([
     applicationHistory(applicantId),
     inviteHistory(applicantId),
     openTaskCount(applicantId),
     telegramLink(applicantId),
     accountActivity(applicantId),
+    resumeList(applicantId),
   ]);
 
   return {
@@ -136,7 +138,28 @@ export async function fetchApplicant(applicantId) {
     // there is anything to unlink. Null until the bot exists.
     telegram,
     activity,
+    // The resumes the applicant has saved right now, default first. Only the
+    // detail carries them: the list of accounts has no use for a file per row.
+    resumes,
   };
+}
+
+/**
+ * The resumes an applicant currently has saved, default first and then newest
+ * first, in the public shape. Downloading one goes through
+ * /api/admin/resume, which is audited; nothing here exposes a storage path.
+ */
+async function resumeList(applicantId) {
+  const { data, error } = await supabase
+    .from(TABLES.resumes)
+    .select('id, label, file_name, content_type, size_bytes, is_default, created_at')
+    .eq('user_id', applicantId)
+    .order('is_default', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  if (error) throw error;
+  return (data ?? []).map((row) => publicResume(row));
 }
 
 /**
@@ -456,8 +479,8 @@ async function revokeEverything(applicantId) {
 /**
  * Delete an account permanently, per 8.9 and 7g.
  *
- * The avatar objects go first, because Storage is not part of any cascade and
- * needs the row while it still exists. Everything else is the cascade from
+ * The avatar and resume objects go first, because Storage is not part of any
+ * cascade and needs the row while it still exists. Everything else is the cascade from
  * migrations 002 to 008, with the two deliberate exceptions: analytics rows
  * keep their history with applicant_id null, per 007, and translation reports
  * keep theirs with reporter_id null, per 015. Do not add a cascade to either.
@@ -468,6 +491,7 @@ async function revokeEverything(applicantId) {
  */
 export async function deleteApplicant(applicantId) {
   await removeAllAvatarObjects(applicantId);
+  await removeAllResumeObjects(applicantId);
 
   const { error } = await supabase.from(TABLES.users).delete().eq('id', applicantId);
   if (error) throw error;

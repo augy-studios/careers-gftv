@@ -168,6 +168,15 @@ sessions into `gftvjobs_staff_sessions`: one table serving two sites meant each
 could end the other's sessions, and 5h had already given the docs site its own
 for that reason. The accounts stay shared.
 
+**Supabase Storage holds two buckets, both for applicants.**
+`gftvjobs-avatars` is public and holds one small picture per account, per
+[`main-site/AVATARS.md`](main-site/AVATARS.md). `gftvjobs-resumes` is **private**
+and holds up to five saved resumes per account (PDF, DOCX or DOC, at most 4 MB
+each), per [`main-site/RESUMES.md`](main-site/RESUMES.md). Migration `045`
+creates the second. Both are reached only through the Vercel functions, which
+stream a resume to the applicant or to staff on the admin pages and never hand
+out a link. Applications themselves are still collected in Google Forms.
+
 ## Environment variables
 
 Every variable is documented in [`main-site/.env.example`](main-site/.env.example)
