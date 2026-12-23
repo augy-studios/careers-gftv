@@ -50,7 +50,7 @@ The header, the drawers, the filter sheet, the search suggestions, the side
 sheet, the explainer popover and the dialogs are liquid glass, to
 `docs/liquid-glass-spec.md` at the repo root: they bend the page behind them
 in Chromium, and are frosted with lit edges elsewhere. Cards are content, so
-they stay plain. `assets/js/glass-page.js` and `assets/css/liquid-glass.css`
+they stay plain. `assets/js/glass-page.js`, `assets/js/glass-blobs.js` and `assets/css/liquid-glass.css`
 are copied from the spec unchanged; `assets/js/glass.js` says what is glass
 here. Graphics Low in the theme window brings back the plain frosted glass.
 

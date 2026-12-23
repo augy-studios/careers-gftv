@@ -71,7 +71,7 @@
 //                     because a kill switch that forgets itself on the deploy
 //                     that broke something is not a kill switch.
 
-const VERSION = 'careers-gftv-phase15-v149';
+const VERSION = 'careers-gftv-phase15-v150';
 
 const SHELL = `careers-gftv-shell-${VERSION}`;
 const PUBLIC_DATA = 'careers-gftv-public';
@@ -257,6 +257,7 @@ const PRECACHE = [
   // offline.
   '/assets/js/chrome-modals.js',
   '/assets/js/glass.js',
+  '/assets/js/glass-blobs.js',
   '/assets/js/glass-page.js',
   // Phase 14 part 4. The top half of offline.js, moved out so the docs site
   // could have it too. offline.js imports it, so it is fetched on every page
