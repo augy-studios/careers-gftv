@@ -40,6 +40,15 @@ trusting a browser here does not trust it on the portal. The device *list*,
 though, is the account's across both sites, because `gftvhello_trusted_devices`
 has no column saying which site wrote a row and section 2 forbids adding one.
 
+## Liquid glass
+
+The header, its two menus, the sidebar drawer on a phone and the dialogs are
+liquid glass, to `docs/liquid-glass-spec.md` at the repo root. The pages
+themselves stay plain. `assets/js/glass-page.js` and
+`assets/css/liquid-glass.css` are copied from the spec unchanged;
+`assets/js/glass.js` says what is glass here. The Graphics picker comes with
+the theme window that `gen-docs-lib.js` copies from the portal.
+
 ## What it covers
 
 Four guides, one per audience, each a top level section in the sidebar. What a

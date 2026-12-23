@@ -71,7 +71,7 @@
 //                     because a kill switch that forgets itself on the deploy
 //                     that broke something is not a kill switch.
 
-const VERSION = 'careers-gftv-phase15-v148';
+const VERSION = 'careers-gftv-phase15-v149';
 
 const SHELL = `careers-gftv-shell-${VERSION}`;
 const PUBLIC_DATA = 'careers-gftv-public';
@@ -191,6 +191,7 @@ const PRECACHE = [
 
   // Styles and the font. Proxima Nova is self hosted rather than pulled from a
   // CDN, which is what makes it precacheable at all.
+  '/assets/css/liquid-glass.css',
   '/assets/css/theme.css',
   '/assets/css/app.css',
   '/assets/fonts/ProximaNova-Regular.woff2',
@@ -255,6 +256,8 @@ const PRECACHE = [
   // is a header with no theme or language control the moment somebody is
   // offline.
   '/assets/js/chrome-modals.js',
+  '/assets/js/glass.js',
+  '/assets/js/glass-page.js',
   // Phase 14 part 4. The top half of offline.js, moved out so the docs site
   // could have it too. offline.js imports it, so it is fetched on every page
   // and missing it would leave the connection bar off in exactly the condition

@@ -371,7 +371,7 @@ define('browser', 'The same header, opened, pressed, and reloaded', async () => 
 
     check(
       '14. it offers the three mode preferences gftv-theme.md describes',
-      (await page.locator('#themeModal .mode-btn').count()) === 3,
+      (await page.locator('#themeModal .mode-btn[data-mode]').count()) === 3,
       'light, dark, and the time based preference, which is a preference and not a mode'
     );
 
@@ -1014,7 +1014,7 @@ define('a11y', 'Both modals against the accessibility rules, open', async () => 
       // Exactly one of each group is pressed, so the state is a choice and not
       // a set of independent switches that all happen to be off.
       out.pressedCounts = {
-        mode: [...document.querySelectorAll('#themeModal .mode-btn[aria-pressed="true"]')].length,
+        mode: [...document.querySelectorAll('#themeModal .mode-btn[data-mode][aria-pressed="true"]')].length,
         swatch: [...document.querySelectorAll('#themeModal .swatch[aria-pressed="true"]')].length,
         locale: [...document.querySelectorAll('#languageModal .locale-btn[aria-pressed="true"]')].length,
       };

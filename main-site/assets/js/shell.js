@@ -16,6 +16,7 @@
 // chrome-modals.js since phase 14 part 1, because the docs site's header needs
 // the same two and cannot import anything from this project.
 
+import './glass.js';
 import { initTheme } from './theme.js';
 import {
   initI18n,

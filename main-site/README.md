@@ -44,6 +44,16 @@ paid posting can say otherwise for itself, and the commitment types
 much time a role takes, not whether it pays. A full time volunteer is a real
 thing here.
 
+## Liquid glass
+
+The header, the drawers, the filter sheet, the search suggestions, the side
+sheet, the explainer popover and the dialogs are liquid glass, to
+`docs/liquid-glass-spec.md` at the repo root: they bend the page behind them
+in Chromium, and are frosted with lit edges elsewhere. Cards are content, so
+they stay plain. `assets/js/glass-page.js` and `assets/css/liquid-glass.css`
+are copied from the spec unchanged; `assets/js/glass.js` says what is glass
+here. Graphics Low in the theme window brings back the plain frosted glass.
+
 ## Layout
 
 ```

@@ -943,6 +943,11 @@ const OWN = [
   // markdown.js renders a posting body, which is paragraphs and bullets and no
   // heading, and a documentation page is nothing but headings.
   'assets/css/docs.css',
+  // Liquid glass. The first two are the kit's own files, copied unchanged, and
+  // glass.js says what is glass on this site.
+  'assets/css/liquid-glass.css',
+  'assets/js/glass-page.js',
+  'assets/js/glass.js',
   'assets/js/shell.js',
   'assets/js/markdown.js',
   // The sign in form, phase 13 part 6. **Not generated, and the reason it is

@@ -79,6 +79,7 @@ nothing is unbuilt, and it will work again in a moment.
 | `docs-site/` | The documentation site for `docs.careers.globalfurry.tv`, four audiences behind one gate, built in phase 13 and filled by phase 14. Its own Vercel project on the same repo, so it cannot import anything from `main-site/`: what it shares is duplicated into it by `gen-docs-lib.js` and never edited in place. **It is the one directory with a build step**, `docs-site/scripts/build.js`, per 16e. |
 | `apps-script/` | The Google Apps Script that each job's application form runs on submit, per section 13. Not deployed by anything: it is pasted into a form by hand. See [The application form webhook](#the-application-form-webhook). |
 | `tests/` | Playwright checks, run by hand against a deployment. Not a CI suite: they need a staff credential and they write real rows. Phase 10's is the exception and needs neither, because a service worker cannot be checked by asking a deployment anything. |
+| `docs/` | `liquid-glass-spec.md`, how the liquid glass works and how to fit it to a site. |
 | `reference/` | The Malay and Tamil style notes, `malay-style.md` and `tamil-style.md`. The brief and the working memo lived here until 1 December 2026, when the build was done and both were deleted; git history has them, and their last rendering is on the documentation site's staff pages. |
 
 Five READMEs, plus the one in `migrations/`, and no others. Each says what

@@ -33,6 +33,7 @@ import {
   getModePreference,
   COLOR_THEMES,
 } from './theme.js';
+import { renderQuality } from './glass-page.js';
 import { applyLocale, getLocale, isPublished, t, LOCALES } from './i18n.js';
 import { createDialog } from './dialog.js';
 
@@ -64,6 +65,16 @@ export function renderThemeModal() {
         </button>
       </div>
       <p class="mode-note" id="modeNote" hidden></p>
+      <p class="modal-section-label" data-i18n="theme.graphics"></p>
+      <div class="mode-toggle" role="group" data-i18n-attr="aria-label:theme.graphics">
+        <button class="mode-btn" type="button" data-glass-quality="high" aria-pressed="true">
+          <span data-i18n="theme.high"></span>
+        </button>
+        <button class="mode-btn" type="button" data-glass-quality="low" aria-pressed="false">
+          <span data-i18n="theme.low"></span>
+        </button>
+      </div>
+      <p class="mode-note" data-i18n="theme.graphicsNote"></p>
       <p class="modal-section-label" data-i18n="theme.colourTheme"></p>
       <div class="swatch-grid" id="swatchGrid"></div>
     `,
@@ -105,7 +116,7 @@ export function wireThemeModal(dialog) {
   const modal = dialog.element;
   const button = document.querySelector('#themeButton');
   const grid = modal.querySelector('#swatchGrid');
-  const modeButtons = [...modal.querySelectorAll('.mode-btn')];
+  const modeButtons = [...modal.querySelectorAll('.mode-btn[data-mode]')];
 
   // The label is a dictionary key and not theme.label, so the swatch names
   // follow the language. translateDom refills them on every change, which is
@@ -120,6 +131,7 @@ export function wireThemeModal(dialog) {
   ).join('');
 
   function sync() {
+    renderQuality();
     const colour = getStoredColorTheme();
     // The preference decides which button is pressed; the resolved mode
     // decides what the label says the page is currently in. On "time" those

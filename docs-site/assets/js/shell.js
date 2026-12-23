@@ -23,6 +23,7 @@
 // control's markup, so it is generated in as chrome-modals.js and not written
 // a second time here.
 
+import './glass.js';
 import { initTheme } from './theme.js';
 import { initI18n, t, translateDom, getLocale, DEFAULT_LOCALE } from './i18n.js';
 import { hydrateIcons } from './icons.js';

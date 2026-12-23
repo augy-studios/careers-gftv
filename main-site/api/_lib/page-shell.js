@@ -110,6 +110,7 @@ ${robotsTag}
         })();
     </script>
 
+    <link rel="stylesheet" href="/assets/css/liquid-glass.css">
     <link rel="stylesheet" href="/assets/css/theme.css">
     <link rel="stylesheet" href="/assets/css/app.css">
 

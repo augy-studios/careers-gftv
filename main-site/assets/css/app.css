@@ -6207,3 +6207,34 @@ a.status-day:focus-visible {
   letter-spacing: 0.08em;
   overflow-wrap: anywhere;
 }
+
+/* ---------------------------------------------------------------------------
+ * Liquid glass, per docs/liquid-glass-spec.md
+ * These are glass only while they float. In the page layout they are not.
+ * ------------------------------------------------------------------------ */
+
+@media (min-width: 1024px) {
+  .liquid-glass .site-nav[data-lens] {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .liquid-glass .filter-panel[data-lens] {
+    background-color: var(--card) !important;
+    border-color: var(--border) !important;
+    box-shadow: var(--card-shadow) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (min-width: 901px) {
+  .liquid-glass .admin-sidebar[data-lens] {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
